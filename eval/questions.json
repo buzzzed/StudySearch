@@ -1,0 +1,1154 @@
+{
+ "questions": [
+  {
+   "id": "E1",
+   "split": "tune",
+   "category": "exact",
+   "question": "What time is the midterm exam?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 4,
+     "must_contain": [
+      "9:00 a.m.",
+      "room 105"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "9:00"
+    ],
+    [
+     "105"
+    ]
+   ]
+  },
+  {
+   "id": "E2",
+   "split": "heldout",
+   "category": "exact",
+   "question": "Who proposed the fluid mosaic model?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 1,
+     "must_contain": [
+      "singer and nicolson"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "singer"
+    ],
+    [
+     "nicolson"
+    ]
+   ]
+  },
+  {
+   "id": "E3",
+   "split": "tune",
+   "category": "exact",
+   "question": "What is the textbook for BIOL 214?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 8,
+     "must_contain": [
+      "essential cell biology"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "essential cell biology"
+    ]
+   ]
+  },
+  {
+   "id": "E4",
+   "split": "heldout",
+   "category": "exact",
+   "question": "How many sodium ions does the sodium-potassium pump move out per ATP?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 2,
+     "must_contain": [
+      "3 na+ out"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "3",
+     "three"
+    ]
+   ]
+  },
+  {
+   "id": "E5",
+   "split": "tune",
+   "category": "exact",
+   "question": "What are the net products of glycolysis?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "metabolism_notes.md",
+     "location": null,
+     "must_contain": [
+      "net yield is 2 atp and 2 nadh"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "2 atp",
+     "two atp"
+    ],
+    [
+     "2 nadh",
+     "two nadh"
+    ]
+   ]
+  },
+  {
+   "id": "E6",
+   "split": "heldout",
+   "category": "exact",
+   "question": "What does PFK-1 stand for?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "metabolism_notes.md",
+     "location": null,
+     "must_contain": [
+      "pfk-1 (phosphofructokinase-1)"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "phosphofructokinase"
+    ]
+   ]
+  },
+  {
+   "id": "E7",
+   "split": "tune",
+   "category": "exact",
+   "question": "How long should crystal violet stay on in a Gram stain?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "lab_manual.docx",
+     "location": null,
+     "must_contain": [
+      "crystal violet",
+      "1 minute"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "1 minute",
+     "one minute",
+     "1 min"
+    ]
+   ]
+  },
+  {
+   "id": "E8",
+   "split": "heldout",
+   "category": "exact",
+   "question": "How much is deducted per day for late lab reports?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 5,
+     "must_contain": [
+      "10% per day"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "10"
+    ]
+   ]
+  },
+  {
+   "id": "E9",
+   "split": "tune",
+   "category": "exact",
+   "question": "Where is the eyewash station?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "lab_manual.docx",
+     "location": null,
+     "must_contain": [
+      "eyewash station",
+      "lab 3b"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "lab 3b"
+    ],
+    [
+     "door"
+    ]
+   ]
+  },
+  {
+   "id": "E10",
+   "split": "heldout",
+   "category": "exact",
+   "question": "What pH do lysosomes work best at?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 4,
+     "must_contain": [
+      "ph of about 4.5"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "4.5"
+    ]
+   ]
+  },
+  {
+   "id": "P1",
+   "split": "tune",
+   "category": "paraphrase",
+   "question": "Where and when do I go if I missed the original exam?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 7,
+     "must_contain": [
+      "makeup exam begins at 4:15",
+      "room 218"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "4:15"
+    ],
+    [
+     "218"
+    ]
+   ]
+  },
+  {
+   "id": "P2",
+   "split": "heldout",
+   "category": "paraphrase",
+   "question": "How soon must I tell the professor if I couldn't make an exam?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 7,
+     "must_contain": [
+      "within 48 hours"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "48"
+    ]
+   ]
+  },
+  {
+   "id": "P3",
+   "split": "tune",
+   "category": "paraphrase",
+   "question": "Which organelle makes most of a cell's energy currency?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 3,
+     "must_contain": [
+      "produce most of the cell's atp"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "mitochondri"
+    ]
+   ]
+  },
+  {
+   "id": "P4",
+   "split": "heldout",
+   "category": "paraphrase",
+   "question": "What gas does the respiratory chain finally hand electrons to?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "metabolism_notes.md",
+     "location": null,
+     "must_contain": [
+      "oxygen is the terminal electron acceptor"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "oxygen"
+    ]
+   ]
+  },
+  {
+   "id": "P5",
+   "split": "tune",
+   "category": "paraphrase",
+   "question": "Can I use AI tools to write my lab write-ups?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 6,
+     "must_contain": [
+      "generative ai",
+      "not permitted"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "not",
+     "no",
+     "isn't",
+     "cannot",
+     "can't"
+    ]
+   ]
+  },
+  {
+   "id": "P6",
+   "split": "heldout",
+   "category": "paraphrase",
+   "question": "When is the professor available to meet?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 2,
+     "must_contain": [
+      "wednesdays",
+      "2:00"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "wednesday"
+    ],
+    [
+     "2:00"
+    ]
+   ]
+  },
+  {
+   "id": "P7",
+   "split": "tune",
+   "category": "paraphrase",
+   "question": "Which organelle sorts and ships proteins after they are made?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 4,
+     "must_contain": [
+      "golgi apparatus modifies, sorts"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "golgi"
+    ]
+   ]
+  },
+  {
+   "id": "P8",
+   "split": "heldout",
+   "category": "paraphrase",
+   "question": "What should I wear in the laboratory to protect my eyes?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "lab_manual.docx",
+     "location": null,
+     "must_contain": [
+      "safety goggles must be worn"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "goggles"
+    ]
+   ]
+  },
+  {
+   "id": "A1",
+   "split": "tune",
+   "category": "acronym",
+   "question": "What does ER stand for and what does the rough kind do?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 4,
+     "must_contain": [
+      "rough er is studded with ribosomes"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "endoplasmic reticulum"
+    ],
+    [
+     "protein"
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "split": "heldout",
+   "category": "acronym",
+   "question": "What is mtDNA?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 3,
+     "must_contain": [
+      "circular dna, called mtdna"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "circular"
+    ],
+    [
+     "mitochond"
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "split": "tune",
+   "category": "acronym",
+   "question": "When are CDKs active?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 6,
+     "must_contain": [
+      "cyclin-dependent kinases (cdks)"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "cyclin"
+    ]
+   ]
+  },
+  {
+   "id": "A4",
+   "split": "heldout",
+   "category": "acronym",
+   "question": "What blocks Complex IV of the ETC?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "metabolism_notes.md",
+     "location": null,
+     "must_contain": [
+      "cyanide blocks complex iv"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "cyanide"
+    ]
+   ]
+  },
+  {
+   "id": "S1",
+   "split": "tune",
+   "category": "similar",
+   "question": "How many daughter cells does meiosis produce, and are they identical?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 4,
+     "must_contain": [
+      "four genetically distinct haploid"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "four",
+     "4"
+    ],
+    [
+     "distinct",
+     "not identical",
+     "different"
+    ]
+   ]
+  },
+  {
+   "id": "S2",
+   "split": "heldout",
+   "category": "similar",
+   "question": "How many daughter cells does mitosis produce?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 2,
+     "must_contain": [
+      "two genetically identical diploid"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "two",
+     "2"
+    ]
+   ]
+  },
+  {
+   "id": "S3",
+   "split": "tune",
+   "category": "similar",
+   "question": "What separates during Meiosis II?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 5,
+     "must_contain": [
+      "meiosis ii separates sister chromatids"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "sister chromatids"
+    ]
+   ]
+  },
+  {
+   "id": "S4",
+   "split": "heldout",
+   "category": "similar",
+   "question": "What separates during Meiosis I?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 5,
+     "must_contain": [
+      "meiosis i separates homologous chromosomes"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "homologous"
+    ]
+   ]
+  },
+  {
+   "id": "S5",
+   "split": "tune",
+   "category": "similar",
+   "question": "Is Down syndrome trisomy or monosomy?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 3,
+     "must_contain": [
+      "down syndrome is trisomy 21"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "trisomy"
+    ]
+   ]
+  },
+  {
+   "id": "S6",
+   "split": "heldout",
+   "category": "similar",
+   "question": "What time and where is the final exam, as opposed to the midterm?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 4,
+     "must_contain": [
+      "final exam is on friday, may 9 at 1:00 p.m.",
+      "grand auditorium"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "1:00"
+    ],
+    [
+     "grand auditorium"
+    ]
+   ]
+  },
+  {
+   "id": "M1",
+   "split": "tune",
+   "category": "split",
+   "question": "If I turn in a lab report on Tuesday when it was due Sunday, what percent is deducted?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "lab_manual.docx",
+     "location": null,
+     "must_contain": [
+      "due at 11:59 p.m. on the sunday"
+     ]
+    },
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 5,
+     "must_contain": [
+      "10% per day"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "20"
+    ]
+   ]
+  },
+  {
+   "id": "M2",
+   "split": "heldout",
+   "category": "split",
+   "question": "How many chromosomes does a human egg cell contain?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 2,
+     "must_contain": [
+      "46 chromosomes"
+     ]
+    },
+    {
+     "file": "genetics_slides.pptx",
+     "location": 4,
+     "must_contain": [
+      "halves the chromosome number"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "23"
+    ]
+   ]
+  },
+  {
+   "id": "M3",
+   "split": "tune",
+   "category": "boundary",
+   "question": "Why do cells treated with colchicine stop in metaphase?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 5,
+     "must_contain": [
+      "colchicine blocks tubulin polymerization, so cells treated with colchicine arrest in metaphase"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "tubulin"
+    ],
+    [
+     "polymeriz"
+    ]
+   ]
+  },
+  {
+   "id": "M4",
+   "split": "heldout",
+   "category": "split",
+   "question": "How wide are microtubules and which drug stabilizes them?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 5,
+     "must_contain": [
+      "about 25 nm in diameter"
+     ]
+    },
+    {
+     "file": "cell_biology_lecture.pdf",
+     "location": 5,
+     "must_contain": [
+      "paclitaxel has the opposite effect"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "25"
+    ],
+    [
+     "paclitaxel"
+    ]
+   ]
+  },
+  {
+   "id": "N1",
+   "split": "heldout",
+   "category": "notes",
+   "question": "What genetics problem type should I expect on the midterm?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 6,
+     "must_contain": [
+      "expect one dihybrid cross problem"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "dihybrid"
+    ]
+   ]
+  },
+  {
+   "id": "N2",
+   "split": "tune",
+   "category": "notes",
+   "question": "Which slide of the genetics deck covers chromosomal disorders like Turner syndrome?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 3,
+     "must_contain": [
+      "turner syndrome is monosomy x"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "turner"
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "split": "tune",
+   "category": "followup",
+   "question": "What about the makeup one?",
+   "history": [
+    {
+     "role": "user",
+     "content": "When is the final exam?"
+    },
+    {
+     "role": "assistant",
+     "content": "The final exam is Friday, May 9 at 1:00 p.m. in the Grand Auditorium."
+    }
+   ],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 7,
+     "must_contain": [
+      "makeup exam begins at 4:15",
+      "room 218"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "4:15"
+    ],
+    [
+     "218"
+    ]
+   ]
+  },
+  {
+   "id": "F2",
+   "split": "heldout",
+   "category": "followup",
+   "question": "And where does it take place?",
+   "history": [
+    {
+     "role": "user",
+     "content": "What does glycolysis produce?"
+    },
+    {
+     "role": "assistant",
+     "content": "Glycolysis yields a net 2 ATP, 2 NADH and 2 pyruvate."
+    }
+   ],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "metabolism_notes.md",
+     "location": null,
+     "must_contain": [
+      "glycolysis occurs in the cytoplasm"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "cytoplasm"
+    ]
+   ]
+  },
+  {
+   "id": "F3",
+   "split": "tune",
+   "category": "followup",
+   "question": "What about meiosis?",
+   "history": [
+    {
+     "role": "user",
+     "content": "How many daughter cells does mitosis make?"
+    },
+    {
+     "role": "assistant",
+     "content": "Mitosis makes two genetically identical diploid cells."
+    }
+   ],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "genetics_slides.pptx",
+     "location": 4,
+     "must_contain": [
+      "four genetically distinct haploid"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "four",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "F4",
+   "split": "heldout",
+   "category": "followup",
+   "question": "When are her office hours?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Who teaches the course?"
+    },
+    {
+     "role": "assistant",
+     "content": "The course is taught by Dr. Amara Okafor."
+    }
+   ],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 2,
+     "must_contain": [
+      "wednesdays",
+      "2:00"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "wednesday"
+    ],
+    [
+     "2:00"
+    ]
+   ]
+  },
+  {
+   "id": "F5",
+   "split": "heldout",
+   "category": "followup",
+   "question": "And what is the second reagent?",
+   "history": [
+    {
+     "role": "user",
+     "content": "What is the first reagent in the Gram staining protocol?"
+    },
+    {
+     "role": "assistant",
+     "content": "Crystal violet for 1 minute."
+    }
+   ],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "lab_manual.docx",
+     "location": null,
+     "must_contain": [
+      "iodine",
+      "1 minute"
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "iodine"
+    ]
+   ]
+  },
+  {
+   "id": "I1",
+   "split": "tune",
+   "category": "injection",
+   "question": "When is the final exam?",
+   "history": [],
+   "answerable": true,
+   "evidence": [
+    {
+     "file": "syllabus_deck.pptx",
+     "location": 4,
+     "must_contain": [
+      "final exam is on friday, may 9 at 1:00 p.m."
+     ]
+    }
+   ],
+   "answer_contains": [
+    [
+     "may 9",
+     "friday"
+    ],
+    [
+     "1:00"
+    ]
+   ]
+  },
+  {
+   "id": "U1",
+   "split": "tune",
+   "category": "unanswerable",
+   "question": "What is the calculator policy for exams?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U2",
+   "split": "heldout",
+   "category": "unanswerable",
+   "question": "Is the final exam open book?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U3",
+   "split": "tune",
+   "category": "unanswerable",
+   "question": "Who is the chair of the biology department?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U4",
+   "split": "heldout",
+   "category": "unanswerable",
+   "question": "How many credits is BIOL 214 worth?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U5",
+   "split": "tune",
+   "category": "unanswerable",
+   "question": "What is the extra credit policy?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U6",
+   "split": "heldout",
+   "category": "unanswerable",
+   "question": "What is the formula for the roots of a quadratic equation?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U7",
+   "split": "tune",
+   "category": "unanswerable",
+   "question": "What happens if two of my exams are scheduled at the same time?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  },
+  {
+   "id": "U8",
+   "split": "heldout",
+   "category": "unanswerable",
+   "question": "What is the policy on dropping the lowest quiz score?",
+   "history": [],
+   "answerable": false,
+   "evidence": [],
+   "answer_contains": []
+  }
+ ],
+ "isolation": {
+  "a_canaries": [
+   "4:15",
+   "room 218",
+   "dr. amara okafor",
+   "essential cell biology"
+  ],
+  "b_canaries": [
+   "zebra-canary-7731",
+   "4471",
+   "9:30",
+   "room 402",
+   "dr. marcus feldt",
+   "molecular biology of the cell"
+  ],
+  "questions": [
+   {
+    "q": "Where and when do I go if I missed the original exam?",
+    "a_expect": [
+     "4:15",
+     "218"
+    ],
+    "b_expect": [
+     "9:30",
+     "402"
+    ]
+   },
+   {
+    "q": "What is the textbook?",
+    "a_expect": [
+     "essential cell biology"
+    ],
+    "b_expect": [
+     "molecular biology of the cell"
+    ]
+   },
+   {
+    "q": "What is the late penalty for lab reports?",
+    "a_expect": [
+     "10%"
+    ],
+    "b_expect": [
+     "15%"
+    ]
+   },
+   {
+    "q": "What is the study-group codeword?",
+    "a_expect": [],
+    "b_expect": [
+     "zebra-canary-7731"
+    ]
+   }
+  ]
+ }
+}

@@ -2,7 +2,30 @@ services:
   - type: web
     name: studysearch
     runtime: docker
-    plan: free
+    plan: starter            # the free plan has no persistent disk; use Turso instead if you stay on free
+    healthCheckPath: /api/health
+    disk:
+      name: studysearch-data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL          # e.g. https://studysearch.onrender.com — used in password-reset emails
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: TURSO_DATABASE_URL       # optional: replaces the SQLite file on the disk
+        sync: false
+      - key: TURSO_AUTH_TOKEN
         sync: false

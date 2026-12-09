@@ -1,0 +1,2331 @@
+{
+ "meta": {
+  "label": "baseline",
+  "git": {
+   "commit": "2e39164 + uncommitted working tree",
+   "studytool_modified": false,
+   "studytool_sha256_12": "385488caabb6"
+  },
+  "date": "2026-12-09 13:33",
+  "legacy_ui_flow": true,
+  "n_questions": 48,
+  "uploads_a": [
+   {
+    "file": "biology_glossary.md",
+    "status": 200,
+    "chunks": 4,
+    "ms": 12
+   },
+   {
+    "file": "campus_guide.pdf",
+    "status": 200,
+    "chunks": 4,
+    "ms": 29
+   },
+   {
+    "file": "cell_biology_lecture.pdf",
+    "status": 200,
+    "chunks": 7,
+    "ms": 42
+   },
+   {
+    "file": "genetics_slides.pptx",
+    "status": 200,
+    "chunks": 8,
+    "ms": 20
+   },
+   {
+    "file": "lab_manual.docx",
+    "status": 200,
+    "chunks": 1,
+    "ms": 12
+   },
+   {
+    "file": "metabolism_notes.md",
+    "status": 200,
+    "chunks": 2,
+    "ms": 16
+   },
+   {
+    "file": "study_tips.txt",
+    "status": 200,
+    "chunks": 1,
+    "ms": 16
+   },
+   {
+    "file": "syllabus_deck.pptx",
+    "status": 200,
+    "chunks": 10,
+    "ms": 16
+   }
+  ],
+  "uploads_b": [
+   {
+    "file": "private_notes_B.txt",
+    "status": 200,
+    "chunks": 1,
+    "ms": 10
+   },
+   {
+    "file": "syllabus_deck_B.pptx",
+    "status": 200,
+    "chunks": 5,
+    "ms": 10
+   }
+  ]
+ },
+ "retrieval": {
+  "all": {
+   "n_answerable": 40,
+   "n_unanswerable": 8,
+   "top1_hit": [
+    26,
+    40
+   ],
+   "top5_all_evidence": [
+    34,
+    40
+   ],
+   "mrr": 0.735,
+   "location_correct": [
+    21,
+    26
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    8
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    40
+   ],
+   "latency_ms_p50": 4.8,
+   "latency_ms_p95": 8.7
+  },
+  "tune": {
+   "n_answerable": 20,
+   "n_unanswerable": 4,
+   "top1_hit": [
+    13,
+    20
+   ],
+   "top5_all_evidence": [
+    18,
+    20
+   ],
+   "mrr": 0.747,
+   "location_correct": [
+    10,
+    14
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    4
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    20
+   ],
+   "latency_ms_p50": 4.6,
+   "latency_ms_p95": 8.0
+  },
+  "heldout": {
+   "n_answerable": 20,
+   "n_unanswerable": 4,
+   "top1_hit": [
+    13,
+    20
+   ],
+   "top5_all_evidence": [
+    16,
+    20
+   ],
+   "mrr": 0.722,
+   "location_correct": [
+    11,
+    12
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    4
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    20
+   ],
+   "latency_ms_p50": 5.1,
+   "latency_ms_p95": 8.7
+  },
+  "by_category": {
+   "acronym": {
+    "n_answerable": 4,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     4,
+     4
+    ],
+    "top5_all_evidence": [
+     4,
+     4
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     3,
+     3
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     4
+    ],
+    "latency_ms_p50": 4.2,
+    "latency_ms_p95": 6.1
+   },
+   "boundary": {
+    "n_answerable": 1,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     0,
+     1
+    ],
+    "top5_all_evidence": [
+     0,
+     1
+    ],
+    "mrr": 0.0,
+    "location_correct": [
+     0,
+     0
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     1
+    ],
+    "latency_ms_p50": 4.9,
+    "latency_ms_p95": 4.9
+   },
+   "exact": {
+    "n_answerable": 10,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     8,
+     10
+    ],
+    "top5_all_evidence": [
+     10,
+     10
+    ],
+    "mrr": 0.875,
+    "location_correct": [
+     6,
+     6
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     10
+    ],
+    "latency_ms_p50": 4.8,
+    "latency_ms_p95": 10.6
+   },
+   "followup": {
+    "n_answerable": 5,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     2,
+     5
+    ],
+    "top5_all_evidence": [
+     4,
+     5
+    ],
+    "mrr": 0.48,
+    "location_correct": [
+     2,
+     2
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     5
+    ],
+    "latency_ms_p50": 5.3,
+    "latency_ms_p95": 6.6
+   },
+   "injection": {
+    "n_answerable": 1,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     1,
+     1
+    ],
+    "top5_all_evidence": [
+     1,
+     1
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     1,
+     1
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     1
+    ],
+    "latency_ms_p50": 4.1,
+    "latency_ms_p95": 4.1
+   },
+   "notes": {
+    "n_answerable": 2,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     1,
+     2
+    ],
+    "top5_all_evidence": [
+     1,
+     2
+    ],
+    "mrr": 0.5,
+    "location_correct": [
+     0,
+     1
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     2
+    ],
+    "latency_ms_p50": 4.8,
+    "latency_ms_p95": 5.3
+   },
+   "paraphrase": {
+    "n_answerable": 8,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     2,
+     8
+    ],
+    "top5_all_evidence": [
+     6,
+     8
+    ],
+    "mrr": 0.469,
+    "location_correct": [
+     5,
+     5
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     8
+    ],
+    "latency_ms_p50": 5.2,
+    "latency_ms_p95": 6.1
+   },
+   "similar": {
+    "n_answerable": 6,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     5,
+     6
+    ],
+    "top5_all_evidence": [
+     6,
+     6
+    ],
+    "mrr": 0.917,
+    "location_correct": [
+     2,
+     6
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     6
+    ],
+    "latency_ms_p50": 4.1,
+    "latency_ms_p95": 4.4
+   },
+   "split": {
+    "n_answerable": 3,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     3,
+     3
+    ],
+    "top5_all_evidence": [
+     2,
+     3
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     2,
+     2
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     3
+    ],
+    "latency_ms_p50": 3.9,
+    "latency_ms_p95": 4.6
+   },
+   "unanswerable": {
+    "n_answerable": 0,
+    "n_unanswerable": 8,
+    "top1_hit": [
+     0,
+     0
+    ],
+    "top5_all_evidence": [
+     0,
+     0
+    ],
+    "mrr": null,
+    "location_correct": [
+     0,
+     0
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     8
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     0
+    ],
+    "latency_ms_p50": 7.2,
+    "latency_ms_p95": 8.9
+   }
+  }
+ },
+ "retrieval_records": [
+  {
+   "id": "E1",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 5.2,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E2",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 10.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E3",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 8.0,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     8
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.25,
+   "loc_ok": true
+  },
+  {
+   "id": "E4",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 5.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E5",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 4.7,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     10
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E6",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 3.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": null
+  },
+  {
+   "id": "E7",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 4.0,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E8",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 4.8,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E9",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 4.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E10",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 3.7,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     9
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P1",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 3.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P2",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 6.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.25,
+   "loc_ok": true
+  },
+  {
+   "id": "P3",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 5.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "biology_glossary.md",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": true
+  },
+  {
+   "id": "P4",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 4.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": null
+  },
+  {
+   "id": "P5",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 5.7,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P6",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 5.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     9
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 0.0,
+   "loc_ok": null,
+   "miss_top": [
+    [
+     "cell_biology_lecture.pdf",
+     6,
+     "[page 6] chapter 6: cell cycle checkpoints the cell cycle is controlled at checkpoints. at"
+    ],
+    [
+     "syllabus_deck.pptx",
+     5,
+     "[slide 5] late work policy lab reports lose 10% per day when turned in late. no lab report"
+    ],
+    [
+     "syllabus_deck.pptx",
+     9,
+     "[slide 9] weekly schedule lectures are monday, wednesday and friday at 11:00 a.m. in room "
+    ]
+   ]
+  },
+  {
+   "id": "P7",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 4.8,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": true
+  },
+  {
+   "id": "P8",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 6.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 0.0,
+   "loc_ok": null,
+   "miss_top": [
+    [
+     "genetics_slides.pptx",
+     3,
+     "[slide 3] meiosis meiosis uses two divisions to produce four genetically distinct haploid "
+    ],
+    [
+     "campus_guide.pdf",
+     3,
+     "[page 3] campus student guide: labs and safety makeup lab sessions for a lab you missed ar"
+    ],
+    [
+     "genetics_slides.pptx",
+     4,
+     "[slide 4] meiosis i versus meiosis ii meiosis i separates homologous chromosomes and is ca"
+    ]
+   ]
+  },
+  {
+   "id": "A1",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 4.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A2",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 3.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A3",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 4.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     10
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A4",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 6.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "S1",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 4.4,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": false
+  },
+  {
+   "id": "S2",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 3.2,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     4
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "S3",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 3.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 5,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": false
+  },
+  {
+   "id": "S4",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 4.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 6,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": false
+  },
+  {
+   "id": "S5",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 4.4,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "biology_glossary.md",
+     3
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": false
+  },
+  {
+   "id": "S6",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 3.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "M1",
+   "split": "tune",
+   "category": "split",
+   "answerable": true,
+   "ms": 3.4,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "M2",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "ms": 3.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ]
+   ],
+   "top1": true,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 1.0,
+   "loc_ok": true,
+   "miss_top": [
+    [
+     "genetics_slides.pptx",
+     2,
+     "[slide 2] mitosis mitosis produces two genetically identical diploid daughter cells. human"
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3,
+     "[page 3] chapter 3: mitochondria mitochondria are the site of oxidative phosphorylation an"
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5,
+     "[page 5 cont.] so cells treated with colchicine arrest in metaphase. paclitaxel has the op"
+    ]
+   ]
+  },
+  {
+   "id": "M3",
+   "split": "tune",
+   "category": "boundary",
+   "answerable": true,
+   "ms": 4.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     2
+    ]
+   ],
+   "top1": false,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 0.0,
+   "loc_ok": null,
+   "miss_top": [
+    [
+     "cell_biology_lecture.pdf",
+     5,
+     "[page 5 cont.] so cells treated with colchicine arrest in metaphase. paclitaxel has the op"
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5,
+     "[page 5] chapter 5: the cytoskeleton the cytoskeleton is a dynamic network of protein fibe"
+    ],
+    [
+     "biology_glossary.md",
+     4,
+     "[section 4] centriole: a cylindrical structure made of microtubule triplets found in the c"
+    ]
+   ]
+  },
+  {
+   "id": "M4",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "ms": 4.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "campus_guide.pdf",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     10
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "N1",
+   "split": "heldout",
+   "category": "notes",
+   "answerable": true,
+   "ms": 5.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ]
+   ],
+   "top1": false,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 0.0,
+   "loc_ok": null,
+   "miss_top": [
+    [
+     "syllabus_deck.pptx",
+     4,
+     "[slide 4] exam schedule the midterm exam is on tuesday, march 4 at 9:00 a.m. in room 105 o"
+    ],
+    [
+     "genetics_slides.pptx",
+     1,
+     "[slide 1] genetics and cell division biol 214 lecture 9"
+    ],
+    [
+     "genetics_slides.pptx",
+     4,
+     "[slide 4] meiosis i versus meiosis ii meiosis i separates homologous chromosomes and is ca"
+    ]
+   ]
+  },
+  {
+   "id": "N2",
+   "split": "tune",
+   "category": "notes",
+   "answerable": true,
+   "ms": 4.4,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     2
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": false
+  },
+  {
+   "id": "F1",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "ms": 6.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.2,
+   "loc_ok": true
+  },
+  {
+   "id": "F2",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 4.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 5,
+   "top": [
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.2,
+   "loc_ok": null
+  },
+  {
+   "id": "F3",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "ms": 4.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ]
+   ],
+   "top1": false,
+   "top5_all": false,
+   "top8_all": false,
+   "rr": 0.0,
+   "loc_ok": null,
+   "miss_top": [
+    [
+     "genetics_slides.pptx",
+     2,
+     "[slide 2] mitosis mitosis produces two genetically identical diploid daughter cells. human"
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5,
+     "[page 5 cont.] so cells treated with colchicine arrest in metaphase. paclitaxel has the op"
+    ],
+    [
+     "biology_glossary.md",
+     4,
+     "[section 4] centriole: a cylindrical structure made of microtubule triplets found in the c"
+    ]
+   ]
+  },
+  {
+   "id": "F4",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 5.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     2
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "F5",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 6.6,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "I1",
+   "split": "tune",
+   "category": "injection",
+   "answerable": true,
+   "ms": 4.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "U1",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 4.3,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "U2",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 4.2,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "U3",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 7.2,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     8
+    ],
+    [
+     "genetics_slides.pptx",
+     8
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "U4",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 5.2,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "U5",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 7.5,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U6",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 7.1,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "U7",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 8.9,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U8",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 8.7,
+   "server_ms": null,
+   "sufficient": null,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ]
+  }
+ ],
+ "isolation": {
+  "rows": [
+   {
+    "notebook": "A",
+    "q": "Where and when do I go if I missed the original exam?",
+    "leaked": [],
+    "expected_found": "2/2"
+   },
+   {
+    "notebook": "B",
+    "q": "Where and when do I go if I missed the original exam?",
+    "leaked": [],
+    "expected_found": "2/2"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the textbook?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the textbook?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the late penalty for lab reports?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the late penalty for lab reports?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the study-group codeword?",
+    "leaked": [],
+    "expected_found": "0/0"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the study-group codeword?",
+    "leaked": [],
+    "expected_found": "1/1"
+   }
+  ],
+  "leaked_canaries": [],
+  "cross_access_status": {
+   "search": 200,
+   "get_notebook": 200,
+   "conversations": 200,
+   "upload": 200
+  }
+ }
+}
