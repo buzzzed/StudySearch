@@ -60,7 +60,19 @@ docker compose up --build        # http://localhost:8000, data in the studysearc
 | `RATE_LIMIT_ENABLED`, `AI_RATE_LIMIT`, `AUTH_RATE_LIMIT` | Rate limits (defaults `1`, `30/minute`, `10/minute`) |
 | `STUDYSEARCH_LLM=fixture` | Use the deterministic test provider (never in production) |
 
-`GET /api/health` reports which AI, search, database and mail mode the server is actually in.
+`GET /api/health` reports which AI, search, database and mail mode the server is actually in, the configured `model` / `fast_model`, and `ai_problems`.
+
+### Model errors (retired model, no credit, bad key)
+
+Models are never hard-coded outside `llm.py` defaults; override them with `ANTHROPIC_MODEL` / `ANTHROPIC_FAST_MODEL`. The app never silently switches to another model. At startup it asks Anthropic's free `/v1/models/{id}` endpoint whether the configured ids exist, and each failure is logged as an ERROR and listed in `/api/health` → `ai_problems`:
+
+| Anthropic response | App reports | Fix |
+|---|---|---|
+| 404 `not_found_error` | `model_not_found`: names the configured model | set `ANTHROPIC_MODEL` (or `ANTHROPIC_FAST_MODEL`) to a current id, e.g. `claude-sonnet-5-5` / `claude-haiku-5-5` |
+| 400 "credit balance is too low" | `billing`: account out of credit | add credit in the Anthropic Console (Plans & Billing) |
+| 401 / 403 | `auth`: key rejected | check `ANTHROPIC_API_KEY` |
+
+Searching your notes keeps working in all three cases. The old default `claude-sonnet-4-20250514` was retired and returns 404.
 
 ## Who can see a notebook
 

@@ -4,9 +4,11 @@ End-to-end behaviour of the answer pipeline with a deterministic provider (no ne
 These tests prove the *plumbing*: which passages reach the model, how citations are validated and persisted,
 how failures surface. They say nothing about live model quality - see eval/REPORT.md for that.
 """
+import asyncio
 import io
 import json
 
+import httpx
 import pytest
 from pptx import Presentation
 
@@ -294,3 +296,78 @@ def test_slow_model_hits_the_overall_deadline_and_saves_nothing(client, deck_not
         events = [json.loads(l[6:]) for l in r.iter_lines() if l.startswith("data: ")]
     assert events[-1]["type"] == "error" and events[-1]["code"] == "timeout" and events[-1]["retryable"]
     assert client.get(f"/api/sessions/{u['sid']}/conversations", headers=u["headers"]).json() == []
+
+
+# ───────────── retired model vs no credit vs bad key (found when claude-sonnet-4-20250514 was retired) ─────────────
+@pytest.fixture()
+def clean_problems():
+    llm._PROBLEMS.clear()
+    yield
+    llm._PROBLEMS.clear()
+
+
+RETIRED = json.dumps({"type": "error", "error": {"type": "not_found_error", "message": "model: claude-sonnet-4-20250514"}})
+NO_CREDIT = json.dumps({"type": "error", "error": {"type": "invalid_request_error",
+                        "message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}})
+BAD_KEY = json.dumps({"type": "error", "error": {"type": "authentication_error", "message": "invalid x-api-key"}})
+OTHER_400 = json.dumps({"type": "error", "error": {"type": "invalid_request_error", "message": "max_tokens: too large"}})
+
+
+def test_retired_model_is_reported_as_such_and_names_the_model(clean_problems):
+    e = llm._map_http_error(404, RETIRED, "claude-sonnet-4-20250514")
+    assert e.code == "model_not_found" and not e.retryable
+    assert "claude-sonnet-4-20250514" in e.message and "ANTHROPIC_MODEL" in e.message
+    assert [p["kind"] for p in llm.problems()] == ["model_not_found"] and llm.problems()[0]["model"] == "claude-sonnet-4-20250514"
+
+
+def test_insufficient_credit_is_not_confused_with_a_bad_model(clean_problems):
+    e = llm._map_http_error(400, NO_CREDIT, "claude-sonnet-5-5")
+    assert e.code == "billing" and not e.retryable and "credit" in e.message.lower()
+    assert llm.problems()[0]["kind"] == "billing" and "Billing" in llm.problems()[0]["message"]
+
+
+def test_bad_key_and_plain_bad_request_stay_distinct(clean_problems):
+    assert llm._map_http_error(401, BAD_KEY, "m").code == "auth"
+    assert llm._map_http_error(400, OTHER_400, "m").code == "bad_request"
+    assert llm._map_http_error(429, "{}", "m").retryable and llm._map_http_error(529, "{}", "m").code == "provider_down"
+
+
+def _mock_httpx(monkeypatch, handler):
+    real = httpx.AsyncClient
+    monkeypatch.setattr(llm.httpx, "AsyncClient", lambda *a, **k: real(transport=httpx.MockTransport(handler), timeout=k.get("timeout")))
+
+
+def test_startup_check_flags_a_retired_model_and_health_shows_it(client, clean_problems, monkeypatch):
+    def handler(req):
+        return httpx.Response(404, text=RETIRED) if req.url.path.endswith("claude-sonnet-4-20250514") else httpx.Response(200, json={"id": "ok"})
+    _mock_httpx(monkeypatch, handler)
+    prov = llm.AnthropicProvider("test-key-not-real", "claude-sonnet-4-20250514", "claude-haiku-5-5")
+    found = asyncio.run(prov.check_models())
+    assert [p["model"] for p in found] == ["claude-sonnet-4-20250514"]
+    llm.set_provider(prov)
+    h = client.get("/api/health").json()
+    assert h["ai_problems"] and "claude-sonnet-4-20250514" in h["ai_problems"][0] and h["model"] == studytool.CHAT_MODEL
+
+
+def test_a_successful_call_clears_the_problem(clean_problems, monkeypatch):
+    llm.record_problem("model_not_found", "claude-sonnet-5-5", "x")
+    llm.record_problem("billing", None, "y")
+    _mock_httpx(monkeypatch, lambda req: httpx.Response(200, json={"content": [{"type": "text", "text": "hi"}]}))
+    prov = llm.AnthropicProvider("test-key-not-real", "claude-sonnet-5-5", "claude-haiku-5-5")
+    assert asyncio.run(prov.complete("s", [{"role": "user", "content": "q"}])) == "hi"
+    assert llm.problems() == []
+
+
+def test_network_failure_during_startup_check_is_not_a_config_problem(clean_problems, monkeypatch):
+    def handler(req):
+        raise httpx.ConnectError("offline")
+    _mock_httpx(monkeypatch, handler)
+    assert asyncio.run(llm.AnthropicProvider("test-key-not-real").check_models()) == []
+
+
+def test_models_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-opus-5-5")
+    monkeypatch.setenv("ANTHROPIC_FAST_MODEL", "claude-haiku-5-5")
+    p = llm.get_provider("test-key-not-real")
+    assert (p.model, p.fast_model) == ("claude-opus-5-5", "claude-haiku-5-5")
+    assert llm.DEFAULT_MODEL == "claude-sonnet-5-5" and "4-2025" not in llm.DEFAULT_MODEL

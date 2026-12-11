@@ -546,8 +546,12 @@ async def lifespan(app):
     if not mailer.configured():
         log.warning("[MAIL] No mail transport configured (set SMTP_HOST/SMTP_FROM, or MAIL_BACKEND=file for local "
                     "development). Password reset will be reported as unavailable until it is.")
-    if not provider():
+    prov = provider()
+    if not prov:
         log.warning("[AI] ANTHROPIC_API_KEY is not set: search works, AI answers/quizzes/flashcards are disabled.")
+    elif hasattr(prov, "check_models"):
+        log.info(f"[AI] using model {CHAT_MODEL} (fast: {FAST_MODEL})")
+        asyncio.create_task(prov.check_models())          # logs an ERROR now, not on a student's first question
     threading.Thread(target=retrieval.get_embedder, daemon=True, name="embedder-warmup").start()
     yield
 
@@ -1797,6 +1801,8 @@ def health():
             "search": "hybrid (BM25 + local embeddings)" if emb is not None else "BM25 keyword",
             "ai": (prov.name + (" (TEST FIXTURE - not a real model)" if prov.name == "fixture" else "")) if prov else "not configured",
             "model": CHAT_MODEL if prov and prov.name == "anthropic" else None,
+            "fast_model": FAST_MODEL if prov and prov.name == "anthropic" else None,
+            "ai_problems": [p["message"] for p in llm.problems()],
             "db": "turso" if TURSO_DATABASE_URL else "local-sqlite", "mail": mailer.describe()}
 
 _HERE = Path(__file__).parent

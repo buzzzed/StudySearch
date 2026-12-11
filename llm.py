@@ -29,16 +29,57 @@ class LLMError(Exception):
         self.code, self.message, self.retryable = code, message, retryable
 
 
-def _map_http_error(status: int, body: str) -> LLMError:
-    if status in (401, 403):
+log = logging.getLogger("studysearch")
+
+# Configuration-level problems (retired/unknown model, no credit, bad key) are not the student's fault and will not fix
+# themselves, so they are logged loudly, remembered here, and shown by /api/health. The app never quietly switches model.
+_PROBLEMS: Dict[str, dict] = {}
+
+
+def record_problem(kind: str, model: Optional[str], message: str) -> None:
+    key = f"{kind}:{model or ''}"
+    if key not in _PROBLEMS:
+        log.error(f"[AI] {message}")
+    _PROBLEMS[key] = {"kind": kind, "model": model, "message": message}
+
+
+def clear_problems(model: Optional[str] = None) -> None:
+    """A successful call proves the key, the credit and that model are fine."""
+    for k in [k for k, v in _PROBLEMS.items() if v["kind"] in ("auth", "billing") or v["model"] == model]:
+        _PROBLEMS.pop(k, None)
+
+
+def problems() -> List[dict]:
+    return list(_PROBLEMS.values())
+
+
+def _error_info(body: str) -> tuple:
+    try:
+        e = json.loads(body or "{}").get("error") or {}
+        return str(e.get("type") or ""), str(e.get("message") or "")
+    except Exception:
+        return "", (body or "")[:300]
+
+
+def _map_http_error(status: int, body: str, model: Optional[str] = None) -> LLMError:
+    etype, emsg = _error_info(body)
+    low = emsg.lower()
+    # "Your credit balance is too low" arrives as a 400 invalid_request_error: it is an account problem, not a bad request.
+    if "credit balance" in low or etype == "billing_error":
+        record_problem("billing", None, "The Anthropic account behind ANTHROPIC_API_KEY has no usable credit. Add credit in the Anthropic Console (Plans & Billing).")
+        return LLMError("billing", "The AI service is out of credit on the server's account. The site owner needs to add credit; searching your notes still works.", False)
+    if status in (401, 403) or etype in ("authentication_error", "permission_error"):
+        record_problem("auth", None, f"Anthropic rejected ANTHROPIC_API_KEY ({status}). Check the key and its workspace permissions.")
         return LLMError("auth", "The AI service rejected the server's API key. The site owner needs to check ANTHROPIC_API_KEY.", False)
-    if status == 404:
-        return LLMError("model_not_found", "The configured AI model is not available. The site owner needs to check ANTHROPIC_MODEL.", False)
+    if status == 404 or etype == "not_found_error":
+        record_problem("model_not_found", model, f"Model '{model}' is not available to this API key (retired, misspelled or no access): {emsg[:200]}. "
+                       "Set ANTHROPIC_MODEL / ANTHROPIC_FAST_MODEL to a current model id.")
+        return LLMError("model_not_found", f"The configured AI model ('{model}') is retired or unavailable. The site owner needs to update ANTHROPIC_MODEL (or ANTHROPIC_FAST_MODEL).", False)
     if status == 429:
         return LLMError("rate_limited", "The AI service is busy right now. Please try again in a moment.", True)
     if status >= 500 or status == 529:
         return LLMError("provider_down", "The AI service had a problem. Please try again.", True)
-    logging.getLogger("studysearch").error(f"[AI] provider rejected the request ({status}): {(body or '')[:300]}")
+    log.error(f"[AI] provider rejected the request ({status}, model {model}): {emsg[:300]}")
     return LLMError("bad_request", f"The AI service could not process this request ({status}). The site owner can see the reason in the server log.", False)
 
 
@@ -62,6 +103,22 @@ class AnthropicProvider:
             p["stream"] = True
         return p
 
+    async def check_models(self) -> List[dict]:
+        """Ask the (free, token-less) models endpoint whether the configured ids exist for this key. Records a problem for a
+        retired/unknown model, a bad key or an unusable account; a network failure is NOT a configuration problem and is ignored."""
+        base = ANTHROPIC_URL.rsplit("/messages", 1)[0]
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                for m in dict.fromkeys([self.model, self.fast_model]):
+                    r = await client.get(f"{base}/models/{m}", headers=self._headers())
+                    if r.status_code == 200:
+                        clear_problems(m)
+                    elif r.status_code in (401, 403, 404):
+                        _map_http_error(r.status_code, r.text, m)
+        except httpx.HTTPError as e:
+            log.warning(f"[AI] could not check the configured models ({type(e).__name__}); will find out on first use")
+        return problems()
+
     async def complete(self, system: str, messages: List[dict], max_tokens: int = 1024, model: str = None,
                        timeout: float = None, temperature: Optional[float] = None) -> str:
         try:
@@ -73,7 +130,8 @@ class AnthropicProvider:
         except httpx.HTTPError:
             raise LLMError("network", "Could not reach the AI service. Check your connection and try again.", True)
         if r.status_code != 200:
-            raise _map_http_error(r.status_code, r.text)
+            raise _map_http_error(r.status_code, r.text, model or self.model)
+        clear_problems(model or self.model)
         try:
             return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
         except Exception:
@@ -88,7 +146,7 @@ class AnthropicProvider:
                                          json=self._payload(system, messages, max_tokens, model, True, temperature)) as r:
                     if r.status_code != 200:
                         body = (await r.aread()).decode("utf-8", "ignore")
-                        raise _map_http_error(r.status_code, body)
+                        raise _map_http_error(r.status_code, body, model or self.model)
                     got_stop = False
                     async for line in r.aiter_lines():
                         if not line.startswith("data: "):
@@ -108,6 +166,8 @@ class AnthropicProvider:
                         elif typ == "message_stop":
                             got_stop = True
                             break
+                    if got_stop:
+                        clear_problems(model or self.model)
                     if not got_stop:
                         raise LLMError("interrupted", "The answer was cut off before it finished. Please try again.", True)
         except LLMError:
