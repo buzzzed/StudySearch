@@ -1,108 +1,19 @@
 """
-Comprehensive tests for StudySearch FastAPI backend.
-Run with: pytest test_api.py -v
+Tests for the StudySearch FastAPI backend. Run with: pytest -q
+Fixtures (fresh DB per test, no AI provider, in-memory mail) live in conftest.py.
+
+Behaviour notes for reviewers: earlier versions of these tests called notebook routes without credentials and
+asserted success, and asserted that the reset token was returned to the requester. Both encoded the
+vulnerabilities fixed in this release, so those tests now assert the intended outcome (owner succeeds;
+reset links go out by email) and the access rules are covered in depth in test_access.py / test_reset.py.
 """
 
-import os
 import time
 import json
 import pytest
-from unittest.mock import patch, AsyncMock, MagicMock
 
-# Force local SQLite (not Turso) and disable Anthropic key before import
-os.environ["TURSO_DATABASE_URL"] = ""
-os.environ["TURSO_AUTH_TOKEN"] = ""
-os.environ["ANTHROPIC_API_KEY"] = ""
-
-# Must import after env vars are set so module-level reads pick them up
-import studytool
-studytool.TURSO_DATABASE_URL = ""
-studytool.TURSO_AUTH_TOKEN = ""
-studytool.ANTHROPIC_API_KEY = ""
-
-from fastapi.testclient import TestClient
-
-
-# ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
-
-DB_FILE = "test_studysearch.db"
-
-
-@pytest.fixture(autouse=True)
-def _use_test_db(tmp_path):
-    """Point the app at a fresh per-test database."""
-    db_path = str(tmp_path / "test.db")
-    studytool.DB_PATH = db_path
-    studytool.init_db()
-    yield
-    # cleanup handled by tmp_path
-
-
-@pytest.fixture()
-def client():
-    """TestClient that bypasses rate limiting."""
-    # Disable rate limits for tests
-    from slowapi import Limiter
-    from slowapi.util import get_remote_address
-
-    original_limiter = studytool.limiter
-    studytool.limiter = Limiter(key_func=get_remote_address, enabled=False)
-    studytool.app.state.limiter = studytool.limiter
-
-    with TestClient(studytool.app, raise_server_exceptions=False) as c:
-        yield c
-
-    studytool.limiter = original_limiter
-    studytool.app.state.limiter = original_limiter
-
-
-@pytest.fixture()
-def auth_user(client):
-    """Create a test user and return (token, user_id, session_id)."""
-    resp = client.post("/api/auth/signup", json={
-        "username": "testuser",
-        "email": "test@example.com",
-        "password": "password123",
-    })
-    assert resp.status_code == 200
-    data = resp.json()
-    return data["token"], data["user_id"], data["session_id"]
-
-
-@pytest.fixture()
-def auth_header(auth_user):
-    """Return Authorization header dict for the test user."""
-    token, _, _ = auth_user
-    return {"Authorization": f"Bearer {token}"}
-
-
-@pytest.fixture()
-def session_with_doc(client, auth_user):
-    """Create a session with an uploaded .txt document.
-    Returns (session_id, doc_id).
-    """
-    _, _, session_id = auth_user
-    content = (
-        "Photosynthesis is the process by which green plants convert sunlight "
-        "into chemical energy stored in glucose. It occurs primarily in the "
-        "chloroplasts of plant cells. The light-dependent reactions take place "
-        "in the thylakoid membranes and produce ATP and NADPH. The Calvin cycle "
-        "uses carbon dioxide and the products of the light reactions to synthesize "
-        "glucose molecules. Chlorophyll is the main pigment that absorbs light energy. "
-        "Water molecules are split during the light reactions releasing oxygen as a byproduct. "
-        "The overall equation is 6CO2 + 6H2O + light energy -> C6H12O6 + 6O2. "
-        "Photosynthesis is essential for life on Earth as it produces oxygen and organic compounds."
-    )
-    resp = client.post(
-        f"/api/sessions/{session_id}/documents",
-        files={"file": ("biology_notes.txt", content.encode(), "text/plain")},
-    )
-    assert resp.status_code == 200
-    doc_id = resp.json()["doc_id"]
-    return session_id, doc_id
-
+import studytool, llm
+from conftest import signup, upload
 
 # ---------------------------------------------------------------------------
 # 1. Health check
@@ -202,96 +113,32 @@ class TestAuth:
 
 
 # ---------------------------------------------------------------------------
-# 3. Password Reset
+# 3. Password reset (full coverage in test_reset.py)
 # ---------------------------------------------------------------------------
 
 class TestPasswordReset:
-    def test_request_reset_returns_token(self, client, auth_user):
-        resp = client.post("/api/auth/reset-request", json={
-            "email": "test@example.com",
-        })
-        assert resp.status_code == 200
-        data = resp.json()
-        assert "token" in data
-        assert len(data["token"]) > 0
+    def test_request_reset_never_returns_the_token(self, client, auth_user):
+        r = client.post("/api/auth/reset-request", json={"email": "test@example.com"})
+        assert r.status_code == 200
+        assert "token" not in r.json()
 
-    def test_request_reset_unknown_email_returns_empty_token(self, client):
-        resp = client.post("/api/auth/reset-request", json={
-            "email": "nobody@example.com",
-        })
-        assert resp.status_code == 200
-        assert resp.json()["token"] == ""
+    def test_unknown_email_gets_the_same_answer(self, client, auth_user):
+        known = client.post("/api/auth/reset-request", json={"email": "test@example.com"})
+        unknown = client.post("/api/auth/reset-request", json={"email": "nobody@example.com"})
+        assert known.status_code == unknown.status_code == 200
+        assert known.json() == unknown.json()
 
-    def test_reset_with_valid_token(self, client, auth_user):
-        # Request a reset token
-        resp = client.post("/api/auth/reset-request", json={
-            "email": "test@example.com",
-        })
-        reset_token = resp.json()["token"]
+    def test_reset_with_valid_token_changes_password(self, client, auth_user):
+        import mailer, re
+        client.post("/api/auth/reset-request", json={"email": "test@example.com"})
+        token = re.search(r"reset=([\w-]+)", str(mailer.OUTBOX[-1].get_content())).group(1)
+        assert client.post("/api/auth/reset", json={"token": token, "new_password": "newpassword456"}).json()["ok"] is True
+        assert client.post("/api/auth/login", json={"email": "test@example.com", "password": "password123"}).status_code == 401
+        assert client.post("/api/auth/login", json={"email": "test@example.com", "password": "newpassword456"}).status_code == 200
 
-        # Use the token to change password
-        resp = client.post("/api/auth/reset", json={
-            "token": reset_token,
-            "new_password": "newpassword456",
-        })
-        assert resp.status_code == 200
-        assert resp.json()["ok"] is True
-
-        # Old password should no longer work
-        resp = client.post("/api/auth/login", json={
-            "email": "test@example.com",
-            "password": "password123",
-        })
-        assert resp.status_code == 401
-
-        # New password should work
-        resp = client.post("/api/auth/login", json={
-            "email": "test@example.com",
-            "password": "newpassword456",
-        })
-        assert resp.status_code == 200
-
-    def test_reset_with_used_token_fails(self, client, auth_user):
-        resp = client.post("/api/auth/reset-request", json={
-            "email": "test@example.com",
-        })
-        reset_token = resp.json()["token"]
-
-        # Use it once
-        client.post("/api/auth/reset", json={
-            "token": reset_token,
-            "new_password": "newpassword456",
-        })
-
-        # Try to use it again
-        resp = client.post("/api/auth/reset", json={
-            "token": reset_token,
-            "new_password": "anotherpassword",
-        })
-        assert resp.status_code == 400
-        assert "expired" in resp.json()["detail"].lower() or "invalid" in resp.json()["detail"].lower()
-
-    def test_reset_with_expired_token_fails(self, client, auth_user):
-        # Create a reset token and manually expire it
-        resp = client.post("/api/auth/reset-request", json={
-            "email": "test@example.com",
-        })
-        reset_token = resp.json()["token"]
-
-        # Manually set the expiry in the past
-        conn = studytool.get_db()
-        conn.execute(
-            "UPDATE password_reset_tokens SET expires_at=? WHERE token=?",
-            (time.time() - 3600, reset_token),
-        )
-        conn.commit()
-        conn.close()
-
-        resp = client.post("/api/auth/reset", json={
-            "token": reset_token,
-            "new_password": "newpassword456",
-        })
-        assert resp.status_code == 400
+    def test_garbage_token_rejected(self, client, auth_user):
+        r = client.post("/api/auth/reset", json={"token": "nope", "new_password": "newpassword456"})
+        assert r.status_code == 400
 
 
 # ---------------------------------------------------------------------------
@@ -305,19 +152,21 @@ class TestSessions:
         data = resp.json()
         assert "session_id" in data
         assert data["name"] == "Bio Notes"
+        assert "guest_key" not in data           # signed-in notebooks are owned by the account
 
-    def test_get_session_returns_docs(self, client, session_with_doc):
+    def test_get_session_returns_docs(self, client, session_with_doc, auth_header):
         sid, doc_id = session_with_doc
-        resp = client.get(f"/api/sessions/{sid}")
+        resp = client.get(f"/api/sessions/{sid}", headers=auth_header)
         assert resp.status_code == 200
         data = resp.json()
         assert data["session_id"] == sid
         assert len(data["documents"]) == 1
         assert data["documents"][0]["filename"] == "biology_notes.txt"
+        assert data["documents"][0]["chunks"] >= 1
 
-    def test_get_nonexistent_session(self, client):
-        resp = client.get("/api/sessions/nonexistent-id")
-        assert resp.status_code == 404
+    def test_get_nonexistent_session(self, client, auth_header):
+        assert client.get("/api/sessions/nonexistent-id", headers=auth_header).status_code == 404
+        assert client.get("/api/sessions/nonexistent-id").status_code == 401   # no credentials at all
 
 
 # ---------------------------------------------------------------------------
@@ -325,46 +174,37 @@ class TestSessions:
 # ---------------------------------------------------------------------------
 
 class TestDocumentUpload:
-    def test_upload_txt_file(self, client, auth_user):
+    def test_upload_txt_file(self, client, auth_user, auth_header):
         _, _, sid = auth_user
         content = b"This is a test document with enough words to be parsed as content for the study tool application."
-        resp = client.post(
-            f"/api/sessions/{sid}/documents",
-            files={"file": ("notes.txt", content, "text/plain")},
-        )
+        resp = upload(client, auth_header, sid, "notes.txt", content, "text/plain")
         assert resp.status_code == 200
         data = resp.json()
         assert "doc_id" in data
         assert data["filename"] == "notes.txt"
         assert data["chunks"] >= 1
+        assert data["searchable"] is True
 
-    def test_upload_creates_searchable_chunks(self, client, session_with_doc):
+    def test_upload_creates_searchable_chunks(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        # Verify chunks exist by searching
-        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "photosynthesis"})
+        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "photosynthesis"}, headers=auth_header)
         assert resp.status_code == 200
         results = resp.json()["results"]
         assert len(results) > 0
-        # Results should contain relevant text
-        found_text = " ".join(r["text"].lower() for r in results)
-        assert "photosynthesis" in found_text
+        assert "photosynthesis" in " ".join(r["text"].lower() for r in results)
 
-    def test_upload_unsupported_format(self, client, auth_user):
+    def test_upload_unsupported_format(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.post(
-            f"/api/sessions/{sid}/documents",
-            files={"file": ("image.jpg", b"fake-image-data", "image/jpeg")},
-        )
+        resp = upload(client, auth_header, sid, "image.jpg", b"fake-image-data", "image/jpeg")
         assert resp.status_code == 400
+        assert "Unsupported" in resp.json()["detail"]
 
-    def test_delete_document(self, client, session_with_doc):
+    def test_delete_document(self, client, session_with_doc, auth_header):
         sid, doc_id = session_with_doc
-        resp = client.delete(f"/api/sessions/{sid}/documents/{doc_id}")
+        resp = client.delete(f"/api/sessions/{sid}/documents/{doc_id}", headers=auth_header)
         assert resp.status_code == 200
         assert resp.json()["deleted"] is True
-
-        # After deletion, search should show no documents
-        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "photosynthesis"})
+        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "photosynthesis"}, headers=auth_header)
         assert resp.status_code == 400  # "No documents uploaded yet"
 
 
@@ -373,34 +213,39 @@ class TestDocumentUpload:
 # ---------------------------------------------------------------------------
 
 class TestSearch:
-    def test_bm25_search_returns_relevant_results(self, client, session_with_doc):
+    def test_search_returns_relevant_results(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "chlorophyll light energy"})
+        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "chlorophyll light energy"}, headers=auth_header)
         assert resp.status_code == 200
         data = resp.json()
         assert data["query"] == "chlorophyll light energy"
-        results = data["results"]
-        assert len(results) > 0
-        # Each result should have expected fields
-        for r in results:
-            assert "id" in r
-            assert "text" in r
-            assert "score" in r
-            assert "highlighted" in r
+        assert len(data["results"]) > 0
+        for r in data["results"]:
+            assert {"id", "text", "score", "highlighted", "location", "doc_name"} <= set(r)
             assert r["score"] > 0
 
-    def test_search_with_no_docs_returns_400(self, client, auth_user):
+    def test_search_with_no_docs_returns_400(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "anything"})
-        assert resp.status_code == 400
+        assert client.post(f"/api/sessions/{sid}/search", json={"query": "anything"}, headers=auth_header).status_code == 400
 
-    def test_search_highlights_terms(self, client, session_with_doc):
+    def test_search_highlights_terms(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        resp = client.post(f"/api/sessions/{sid}/search", json={"query": "glucose"})
-        assert resp.status_code == 200
-        results = resp.json()["results"]
-        if results:
-            assert "<mark>" in results[0]["highlighted"]
+        results = client.post(f"/api/sessions/{sid}/search", json={"query": "glucose"}, headers=auth_header).json()["results"]
+        assert "<mark>" in results[0]["highlighted"]
+
+    def test_search_without_any_ai_key(self, client, session_with_doc, auth_header):
+        sid, _ = session_with_doc
+        assert studytool.provider() is None
+        assert client.post(f"/api/sessions/{sid}/search", json={"query": "calvin cycle"}, headers=auth_header).status_code == 200
+
+    def test_highlight_escapes_document_html(self, client, auth_user, auth_header):
+        """Regression: uploaded text containing markup used to be returned unescaped inside `highlighted`."""
+        _, _, sid = auth_user
+        evil = b"Mitochondria produce ATP. <img src=x onerror=alert(1)> <script>alert(2)</script> Mitochondria again."
+        assert upload(client, auth_header, sid, "evil.txt", evil, "text/plain").status_code == 200
+        hl = client.post(f"/api/sessions/{sid}/search", json={"query": "mitochondria"}, headers=auth_header).json()["results"][0]["highlighted"]
+        assert "<img" not in hl and "<script" not in hl
+        assert "&lt;img" in hl and "<mark>" in hl
 
 
 # ---------------------------------------------------------------------------
@@ -585,113 +430,65 @@ class TestCommunity:
 
 
 # ---------------------------------------------------------------------------
-# 8. Flashcards (mocked AI)
+# 8. Flashcards (provider fixture)
 # ---------------------------------------------------------------------------
 
 class TestFlashcards:
-    def _mock_anthropic_response(self, content_text):
-        """Create a mock response object for httpx.AsyncClient.post."""
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = {
-            "content": [{"type": "text", "text": content_text}],
-        }
-        return mock_resp
-
-    def test_flashcards_returns_array(self, client, session_with_doc):
+    def test_flashcards_returns_array(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = "test-key"
-
-        flashcards_json = json.dumps([
-            {"front": "What is photosynthesis?", "back": "The process by which plants convert sunlight into glucose."},
-            {"front": "Where does photosynthesis occur?", "back": "In the chloroplasts of plant cells."},
+        cards = json.dumps([
+            {"front": "What is photosynthesis?", "back": "Converting sunlight into glucose.", "source": "S1"},
+            {"front": "Where does it occur?", "back": "In the chloroplasts of plant cells.", "source": "S1"},
         ])
-
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_post.return_value = self._mock_anthropic_response(flashcards_json)
-            resp = client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "photosynthesis", "count": 2})
-
-        studytool.ANTHROPIC_API_KEY = ""
-
+        llm.set_provider(llm.FixtureProvider(scripted=cards))
+        resp = client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "photosynthesis", "count": 2}, headers=auth_header)
         assert resp.status_code == 200
         data = resp.json()
-        assert "flashcards" in data
-        assert len(data["flashcards"]) == 2
-        assert "front" in data["flashcards"][0]
-        assert "back" in data["flashcards"][0]
+        assert len(data["flashcards"]) == 2 and data["set_id"]
+        assert data["flashcards"][0]["source"]["doc_name"] == "biology_notes.txt"     # card keeps its supporting passage
 
-    def test_flashcards_no_docs_returns_400(self, client, auth_user):
+    def test_flashcards_no_docs_returns_400(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        studytool.ANTHROPIC_API_KEY = "test-key"
-        resp = client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "anything"})
-        studytool.ANTHROPIC_API_KEY = ""
-        assert resp.status_code == 400
+        llm.set_provider(llm.FixtureProvider())
+        assert client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "anything"}, headers=auth_header).status_code == 400
 
-    def test_flashcards_no_api_key_returns_500(self, client, session_with_doc):
+    def test_flashcards_no_api_key_returns_503(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = ""
-        resp = client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "photosynthesis"})
-        assert resp.status_code == 500
+        resp = client.post(f"/api/sessions/{sid}/flashcards", json={"topic": "photosynthesis"}, headers=auth_header)
+        assert resp.status_code == 503
+        assert "ANTHROPIC_API_KEY" in resp.json()["detail"]
 
 
 # ---------------------------------------------------------------------------
-# 9. Quiz (mocked AI)
+# 9. Quiz (provider fixture; full loop in test_study.py)
 # ---------------------------------------------------------------------------
 
 class TestQuiz:
-    def _mock_anthropic_response(self, content_text):
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = {
-            "content": [{"type": "text", "text": content_text}],
-        }
-        return mock_resp
-
-    def test_quiz_returns_questions(self, client, session_with_doc):
+    def test_quiz_returns_questions(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = "test-key"
-
-        quiz_json = json.dumps([
-            {
-                "question": "What is the main pigment in photosynthesis?",
-                "options": ["Chlorophyll", "Carotene", "Xanthophyll", "Melanin"],
-                "correct": 0,
-                "explanation": "Chlorophyll is the primary pigment that absorbs light energy.",
-            },
-            {
-                "question": "What gas is released during photosynthesis?",
-                "options": ["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"],
-                "correct": 2,
-                "explanation": "Oxygen is released as a byproduct when water molecules are split.",
-            },
+        quiz = json.dumps([
+            {"question": "What is the main pigment in photosynthesis?", "options": ["Chlorophyll", "Carotene", "Xanthophyll", "Melanin"],
+             "correct": 0, "explanation": "Chlorophyll absorbs light energy.", "source": "S1"},
+            {"question": "What gas is released during photosynthesis?", "options": ["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"],
+             "correct": 2, "explanation": "Oxygen is released when water is split.", "source": "S1"},
         ])
-
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_post.return_value = self._mock_anthropic_response(quiz_json)
-            resp = client.post(f"/api/sessions/{sid}/quiz", json={"topic": "photosynthesis", "count": 2})
-
-        studytool.ANTHROPIC_API_KEY = ""
-
+        llm.set_provider(llm.FixtureProvider(scripted=quiz))
+        resp = client.post(f"/api/sessions/{sid}/quiz", json={"topic": "photosynthesis", "count": 2}, headers=auth_header)
         assert resp.status_code == 200
         data = resp.json()
-        assert "questions" in data
-        assert len(data["questions"]) == 2
+        assert len(data["questions"]) == 2 and data["quiz_id"]
         q = data["questions"][0]
-        assert "question" in q
-        assert "options" in q
-        assert "correct" in q
-        assert "explanation" in q
+        assert {"question", "options", "correct", "explanation", "source"} <= set(q)
+        assert q["options"][q["correct"]] in ("Chlorophyll", "Oxygen")                  # shuffling keeps the key consistent
 
-    def test_quiz_no_docs_returns_400(self, client, auth_user):
+    def test_quiz_no_docs_returns_400(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        studytool.ANTHROPIC_API_KEY = "test-key"
-        resp = client.post(f"/api/sessions/{sid}/quiz", json={"topic": "anything"})
-        studytool.ANTHROPIC_API_KEY = ""
-        assert resp.status_code == 400
+        llm.set_provider(llm.FixtureProvider())
+        assert client.post(f"/api/sessions/{sid}/quiz", json={"topic": "anything"}, headers=auth_header).status_code == 400
 
-    def test_quiz_no_api_key_returns_500(self, client, session_with_doc):
+    def test_quiz_no_api_key_returns_503(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = ""
-        resp = client.post(f"/api/sessions/{sid}/quiz", json={"topic": "photosynthesis"})
-        assert resp.status_code == 500
+        assert client.post(f"/api/sessions/{sid}/quiz", json={"topic": "photosynthesis"}, headers=auth_header).status_code == 503
 
 
 # ---------------------------------------------------------------------------
@@ -701,182 +498,110 @@ class TestQuiz:
 class TestProgress:
     def test_log_activity(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "search",
-            "topic": "photosynthesis",
-        }, headers=auth_header)
-        assert resp.status_code == 200
-        assert "id" in resp.json()
+        resp = client.post(f"/api/sessions/{sid}/progress", json={"activity_type": "search", "topic": "photosynthesis"}, headers=auth_header)
+        assert resp.status_code == 200 and "id" in resp.json()
 
     def test_log_quiz_score(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "quiz",
-            "topic": "biology",
-            "score": 4,
-            "total": 5,
-        }, headers=auth_header)
+        resp = client.post(f"/api/sessions/{sid}/progress", json={"activity_type": "quiz", "topic": "biology", "score": 4, "total": 5}, headers=auth_header)
         assert resp.status_code == 200
 
     def test_get_progress_stats(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-
-        # Log some activities
-        client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "search",
-            "topic": "cell division",
-        }, headers=auth_header)
-        client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "quiz",
-            "topic": "genetics",
-            "score": 3,
-            "total": 5,
-        }, headers=auth_header)
-        client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "flashcard",
-            "topic": "proteins",
-        }, headers=auth_header)
-
-        resp = client.get(f"/api/sessions/{sid}/progress", headers=auth_header)
-        assert resp.status_code == 200
-        data = resp.json()
-        assert "activities" in data
-        assert "stats" in data
+        for body in ({"activity_type": "search", "topic": "cell division"},
+                     {"activity_type": "quiz", "topic": "genetics", "score": 3, "total": 5},
+                     {"activity_type": "flashcard", "topic": "proteins"},
+                     {"activity_type": "flashcards", "topic": "proteins"}):     # both spellings count (the UI used the plural)
+            client.post(f"/api/sessions/{sid}/progress", json=body, headers=auth_header)
+        data = client.get(f"/api/sessions/{sid}/progress", headers=auth_header).json()
         stats = data["stats"]
-        assert stats["total_searches"] == 1
-        assert stats["total_quizzes"] == 1
-        assert stats["total_flashcards"] == 1
-        assert stats["avg_quiz_score"] == 60.0  # 3/5 = 60%
+        assert stats["total_searches"] == 1 and stats["total_quizzes"] == 1 and stats["total_flashcards"] == 2
+        assert stats["avg_quiz_score"] == 60.0
         assert "streak_days" in stats
 
     def test_progress_requires_auth(self, client, auth_user):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/progress", json={
-            "activity_type": "search",
-        })
-        assert resp.status_code == 401
-
-        resp = client.get(f"/api/sessions/{sid}/progress")
-        assert resp.status_code == 401
+        assert client.post(f"/api/sessions/{sid}/progress", json={"activity_type": "search"}).status_code == 401
+        assert client.get(f"/api/sessions/{sid}/progress").status_code == 401
 
 
 # ---------------------------------------------------------------------------
-# 11. Sharing
+# 11. Sharing (access rules in test_access.py)
 # ---------------------------------------------------------------------------
 
 class TestSharing:
     def test_create_share_link(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/share", headers=auth_header)
-        assert resp.status_code == 200
-        data = resp.json()
-        assert "share_url" in data
-        assert "token" in data
-        assert data["share_url"].startswith("/shared/")
+        data = client.post(f"/api/sessions/{sid}/share", headers=auth_header).json()
+        assert data["share_url"].startswith("/shared/") and data["token"]
 
     def test_access_shared_session(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-
-        # Create a share link
-        share_resp = client.post(f"/api/sessions/{sid}/share", headers=auth_header)
-        share_token = share_resp.json()["token"]
-
-        # Access the shared session publicly (no auth needed)
-        resp = client.get(f"/api/shared/{share_token}")
-        assert resp.status_code == 200
-        data = resp.json()
-        assert "session_name" in data
-        assert "documents" in data
-        assert len(data["documents"]) >= 1
-        assert data["shared_by"] == "testuser"
+        token = client.post(f"/api/sessions/{sid}/share", headers=auth_header).json()["token"]
+        data = client.get(f"/api/shared/{token}").json()         # no credentials needed
+        assert data["session_name"] and len(data["documents"]) >= 1
+        assert data["shared_by"] == "testuser" and data["read_only"] is True
 
     def test_access_invalid_share_token(self, client):
-        resp = client.get("/api/shared/nonexistent-token")
-        assert resp.status_code == 404
+        assert client.get("/api/shared/nonexistent-token").status_code == 404
 
     def test_share_requires_auth(self, client, auth_user):
         _, _, sid = auth_user
-        resp = client.post(f"/api/sessions/{sid}/share")
-        assert resp.status_code == 401
+        assert client.post(f"/api/sessions/{sid}/share").status_code == 401
+
+    def test_share_url_serves_a_page(self, client, auth_user, auth_header):
+        _, _, sid = auth_user
+        url = client.post(f"/api/sessions/{sid}/share", headers=auth_header).json()["share_url"]
+        r = client.get(url)
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"]
 
 
 # ---------------------------------------------------------------------------
-# Extra: Explain endpoint (mocked AI)
+# Explain endpoint (legacy shape, new pipeline; full coverage in test_rag.py)
 # ---------------------------------------------------------------------------
 
 class TestExplain:
-    def _mock_anthropic_response(self, content_text):
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = {
-            "content": [{"type": "text", "text": content_text}],
-        }
-        return mock_resp
-
-    def test_explain_returns_answer(self, client, session_with_doc):
+    def test_explain_returns_answer(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = "test-key"
-
-        # First get chunk IDs via search
-        search_resp = client.post(f"/api/sessions/{sid}/search", json={"query": "photosynthesis"})
-        chunk_ids = [r["id"] for r in search_resp.json()["results"][:2]]
-
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_post.return_value = self._mock_anthropic_response(
-                "Photosynthesis converts sunlight into glucose in plant chloroplasts."
-            )
-            resp = client.post(f"/api/sessions/{sid}/explain", json={
-                "query": "What is photosynthesis?",
-                "chunk_ids": chunk_ids,
-            })
-
-        studytool.ANTHROPIC_API_KEY = ""
-
+        llm.set_provider(llm.FixtureProvider())
+        resp = client.post(f"/api/sessions/{sid}/explain", json={"query": "What is photosynthesis?", "chunk_ids": ["ignored"]}, headers=auth_header)
         assert resp.status_code == 200
         data = resp.json()
-        assert "answer" in data
-        assert "conversation_id" in data
-        assert "sources" in data
+        assert data["answer"] and data["conversation_id"] and isinstance(data["sources"], list)
 
-    def test_explain_no_api_key(self, client, session_with_doc):
+    def test_explain_no_api_key(self, client, session_with_doc, auth_header):
         sid, _ = session_with_doc
-        studytool.ANTHROPIC_API_KEY = ""
-        resp = client.post(f"/api/sessions/{sid}/explain", json={
-            "query": "What is photosynthesis?",
-            "chunk_ids": ["fake-id"],
-        })
-        assert resp.status_code == 500
+        resp = client.post(f"/api/sessions/{sid}/explain", json={"query": "What is photosynthesis?", "chunk_ids": []}, headers=auth_header)
+        assert resp.status_code == 503
 
 
 # ---------------------------------------------------------------------------
-# Extra: Conversations
+# Conversations
 # ---------------------------------------------------------------------------
 
 class TestConversations:
-    def test_list_conversations_empty(self, client, auth_user):
+    def test_list_conversations_empty(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.get(f"/api/sessions/{sid}/conversations")
-        assert resp.status_code == 200
-        assert resp.json() == []
+        resp = client.get(f"/api/sessions/{sid}/conversations", headers=auth_header)
+        assert resp.status_code == 200 and resp.json() == []
 
 
 # ---------------------------------------------------------------------------
-# Extra: Suggestions
+# Suggestions
 # ---------------------------------------------------------------------------
 
 class TestSuggestions:
-    def test_suggestions_with_no_docs(self, client, auth_user):
+    def test_suggestions_with_no_docs(self, client, auth_user, auth_header):
         _, _, sid = auth_user
-        resp = client.get(f"/api/sessions/{sid}/suggestions")
-        assert resp.status_code == 200
-        assert resp.json()["suggestions"] == []
+        resp = client.get(f"/api/sessions/{sid}/suggestions", headers=auth_header)
+        assert resp.status_code == 200 and resp.json()["suggestions"] == []
 
-    def test_suggestions_with_docs(self, client, session_with_doc):
-        sid, _ = session_with_doc
-        resp = client.get(f"/api/sessions/{sid}/suggestions")
-        assert resp.status_code == 200
-        suggestions = resp.json()["suggestions"]
-        # Should have generated some suggestions from the biology content
-        assert isinstance(suggestions, list)
+    def test_suggestions_with_docs(self, client, auth_user, auth_header):
+        _, _, sid = auth_user
+        md = b"# Photosynthesis\nPlants convert light into sugar.\n\n# Cellular Respiration\nMitochondria release energy from glucose."
+        upload(client, auth_header, sid, "bio.md", md)
+        suggestions = client.get(f"/api/sessions/{sid}/suggestions", headers=auth_header).json()["suggestions"]
+        assert suggestions and any("Photosynthesis" in s or "Cellular Respiration" in s for s in suggestions)
 
 
 # ---------------------------------------------------------------------------
