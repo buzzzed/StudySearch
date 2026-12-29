@@ -14,8 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed')" \
     || echo "embedding model not pre-downloaded"
 
-COPY studytool.py ingest.py retrieval.py llm.py rag.py mailer.py manage.py ap_units.py ./
-COPY index.html landing.html shared.html ./
+COPY studytool.py manage.py ./
+COPY studysearch ./studysearch
 
 RUN mkdir -p /data
 VOLUME /data

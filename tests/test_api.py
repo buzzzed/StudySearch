@@ -12,7 +12,7 @@ import time
 import json
 import pytest
 
-import studytool, llm
+from studysearch import studytool, llm
 from conftest import signup, upload
 
 # ---------------------------------------------------------------------------
@@ -129,7 +129,8 @@ class TestPasswordReset:
         assert known.json() == unknown.json()
 
     def test_reset_with_valid_token_changes_password(self, client, auth_user):
-        import mailer, re
+        import re
+        from studysearch import mailer
         client.post("/api/auth/reset-request", json={"email": "test@example.com"})
         token = re.search(r"reset=([\w-]+)", str(mailer.OUTBOX[-1].get_content())).group(1)
         assert client.post("/api/auth/reset", json={"token": token, "new_password": "newpassword456"}).json()["ok"] is True

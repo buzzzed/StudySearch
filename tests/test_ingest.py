@@ -8,10 +8,10 @@ import pytest
 from docx import Document
 from pptx import Presentation
 
-import ingest, retrieval, studytool
+from studysearch import ingest, retrieval, studytool
 from conftest import signup, upload
 
-CORPUS = Path(__file__).parent / "eval" / "corpus" / "notebook_a"
+CORPUS = Path(__file__).parents[1] / "eval" / "corpus" / "notebook_a"
 
 
 def pptx_bytes(slides, notes=None, move_last_to=None):

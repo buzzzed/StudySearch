@@ -64,7 +64,7 @@ docker compose up --build        # http://localhost:8000, data in the studysearc
 
 ### Model errors (retired model, no credit, bad key)
 
-Models are never hard-coded outside `llm.py` defaults; override them with `ANTHROPIC_MODEL` / `ANTHROPIC_FAST_MODEL`. The app never silently switches to another model. At startup it asks Anthropic's free `/v1/models/{id}` endpoint whether the configured ids exist, and each failure is logged as an ERROR and listed in `/api/health` → `ai_problems`:
+Models are never hard-coded outside `studysearch/llm.py` defaults; override them with `ANTHROPIC_MODEL` / `ANTHROPIC_FAST_MODEL`. The app never silently switches to another model. At startup it asks Anthropic's free `/v1/models/{id}` endpoint whether the configured ids exist, and each failure is logged as an ERROR and listed in `/api/health` → `ai_problems`:
 
 | Anthropic response | App reports | Fix |
 |---|---|---|
@@ -100,20 +100,20 @@ python manage.py list-orphans                    # notebooks that predate accoun
 python manage.py claim-notebook <id> <email>     # give one to an existing account (refuses owned notebooks)
 ```
 
-Re-indexing never loses text and keeps passage ids wherever a passage isn't re-split, so saved citations stay valid. The server also re-indexes a notebook lazily the first time it is searched, so running this is optional. Both the SQLite and the Turso code paths are tested against a database written by the original app (`test_persistence.py`).
+Re-indexing never loses text and keeps passage ids wherever a passage isn't re-split, so saved citations stay valid. The server also re-indexes a notebook lazily the first time it is searched, so running this is optional. Both the SQLite and the Turso code paths are tested against a database written by the original app (`tests/test_persistence.py`).
 
 ## How retrieval and answering work
 
-1. **Ingest** (`ingest.py`): the file is parsed into units (slides, pages, sections) and split into sentence-aware passages with a little overlap. Each passage keeps a stable id, its filename and a human location ("Slide 7", "Page 5").
-2. **Retrieve** (`retrieval.py`): the question (plus a rewritten stand-alone form when it is a follow-up) is scored with BM25 and with embeddings; the two rankings are merged by reciprocal-rank fusion. Prior assistant messages are used only to resolve what "it" means, never as evidence.
-3. **Answer** (`rag.py`, `llm.py`): the top passages are given to the model as numbered `<passage>` blocks it must cite (`[S1]`); notes are treated as untrusted data, not instructions. Citation ids are validated server-side; unknown ones are stripped. If the model replies `NOT_IN_NOTES` the answer is saved as a decline.
+1. **Ingest** (`studysearch/ingest.py`): the file is parsed into units (slides, pages, sections) and split into sentence-aware passages with a little overlap. Each passage keeps a stable id, its filename and a human location ("Slide 7", "Page 5").
+2. **Retrieve** (`studysearch/retrieval.py`): the question (plus a rewritten stand-alone form when it is a follow-up) is scored with BM25 and with embeddings; the two rankings are merged by reciprocal-rank fusion. Prior assistant messages are used only to resolve what "it" means, never as evidence.
+3. **Answer** (`studysearch/rag.py`, `studysearch/llm.py`): the top passages are given to the model as numbered `<passage>` blocks it must cite (`[S1]`); notes are treated as untrusted data, not instructions. Citation ids are validated server-side; unknown ones are stripped. If the model replies `NOT_IN_NOTES` the answer is saved as a decline.
 4. **Persist**: a turn is saved only when it completes, with a snapshot of every cited and candidate passage, so a saved citation still opens after a refresh, a restart, or the document being deleted. Retrying with the same `request_id` never duplicates a turn.
 
 ## Testing
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest -q                 # 154 tests; no network, no API key, keyword-only search
+python -m pytest -q                 # 161 tests; no network, no API key, keyword-only search
 ```
 
 These are **deterministic tests with a mocked provider**: they prove the plumbing (access rules, citations validated, decline path, streaming errors, persistence, migrations, reset, quizzes). They cannot judge answer quality, and they cannot catch a provider rejecting a request: the live check found exactly that once (`temperature` is refused by the current models), which is why the live run below exists.
@@ -133,17 +133,19 @@ Results and the before/after write-up are in [`eval/REPORT.md`](eval/REPORT.md).
 ## Project layout
 
 ```
-studytool.py        FastAPI app: routes, auth, access rules, notebooks, quizzes, community
-ingest.py           parsing + chunking for PPTX / PDF / DOCX / TXT / MD
-retrieval.py        BM25 + embeddings, rank fusion, follow-up handling
-rag.py              prompts, citation validation, abstention, saved-source format
-llm.py              Anthropic provider and the deterministic fixture provider
-mailer.py           SMTP / file / in-memory mail transport
-manage.py           operator commands (reindex, claim orphaned notebooks)
-ap_units.py         unit lists for each AP course (forum)
-index.html          the app (/app)        landing.html   landing page (/)        shared.html   read-only share page (/shared/<token>)
-eval/               evaluation corpus, questions, harness, results
-test_*.py           tests (conftest.py pins a disposable DB, no AI, in-memory mail)
+studysearch/            the application
+  studytool.py          FastAPI app: routes, auth, access rules, notebooks, quizzes, community
+  ingest.py             parsing + chunking for PPTX / PDF / DOCX / TXT / MD
+  retrieval.py          BM25 + embeddings, rank fusion, follow-up handling
+  rag.py                prompts, citation validation, abstention, saved-source format
+  llm.py                Anthropic provider and the deterministic fixture provider
+  mailer.py             SMTP / file / in-memory mail transport
+  ap_units.py           unit lists for each AP course (forum)
+  web/                  index.html (/app), landing.html (/), shared.html (/shared/<token>)
+tests/                  test suite (conftest.py pins a disposable DB, no AI, in-memory mail)
+eval/                   evaluation corpus, questions, harness, results
+studytool.py            entry point: `uvicorn studytool:app`
+manage.py               operator commands (reindex, claim orphaned notebooks)
 ```
 
 ## API overview

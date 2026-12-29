@@ -79,7 +79,10 @@ class Harness:
         os.environ["TURSO_AUTH_TOKEN"] = ""
         self.tmp = tempfile.mkdtemp(prefix="ss_eval_")
         os.environ["DB_PATH"] = os.path.join(self.tmp, "eval.db")
-        import studytool  # noqa
+        try:
+            from studysearch import studytool
+        except ModuleNotFoundError:      # --app-dir pointing at a checkout from before the package layout
+            import studytool
         self.st = studytool
         self.st.TURSO_DATABASE_URL = ""
         self.st.DB_PATH = os.path.join(self.tmp, "eval.db")
@@ -362,7 +365,7 @@ def aggregate_live(recs):
 def git_info(app_dir):
     try:
         c = subprocess.run(["git", "-C", str(app_dir), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", str(app_dir), "status", "--porcelain", "studytool.py"], capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(app_dir), "status", "--porcelain", "*.py"], capture_output=True, text=True).stdout.strip()
     except Exception:
         c, dirty = "?", ""
     f = Path(app_dir) / "studytool.py"

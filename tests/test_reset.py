@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-import mailer, studytool
+from studysearch import mailer, studytool
 from conftest import signup
 
 

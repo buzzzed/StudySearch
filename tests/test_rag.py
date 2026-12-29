@@ -12,7 +12,7 @@ import httpx
 import pytest
 from pptx import Presentation
 
-import llm, studytool, rag
+from studysearch import llm, studytool, rag
 from conftest import signup, upload
 
 

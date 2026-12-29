@@ -200,7 +200,7 @@ class FixtureProvider:
     # -- helpers ------------------------------------------------------------------
     @staticmethod
     def _terms(text: str):
-        from retrieval import tokenize
+        from .retrieval import tokenize
         return set(tokenize(text, query=True))
 
     def _answer(self, user_text: str) -> str:

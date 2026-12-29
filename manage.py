@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-import studytool as st
+from studysearch import studytool as st
 
 
 def _backup() -> str:

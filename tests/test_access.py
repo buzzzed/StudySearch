@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-import llm, studytool
+from studysearch import llm, studytool
 from conftest import signup, upload
 
 NOTE = b"Mitochondria produce ATP through oxidative phosphorylation in the inner membrane."

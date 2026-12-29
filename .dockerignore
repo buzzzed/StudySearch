@@ -8,8 +8,8 @@ __pycache__
 arbitrage
 tiphelper
 eval
-test_*.py
-conftest.py
+tests
+pytest.ini
 tests_data
 outbox
 .pytest_cache

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-import llm
+from studysearch import llm
 from conftest import signup, upload
 
 NOTES = (b"Mitochondria produce most of the cell's ATP through oxidative phosphorylation. "

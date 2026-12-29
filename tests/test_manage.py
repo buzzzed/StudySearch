@@ -2,7 +2,8 @@
 import glob
 import sqlite3
 
-import manage, studytool
+import manage
+from studysearch import studytool
 from conftest import signup
 from test_persistence import legacy, build_legacy_db, MAKEUP   # noqa: F401  (fixture reuse)
 

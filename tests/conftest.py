@@ -13,7 +13,7 @@ os.environ.pop("STUDYSEARCH_LLM", None)
 import pytest
 from fastapi.testclient import TestClient
 
-import studytool, llm, mailer, retrieval
+from studysearch import studytool, llm, mailer, retrieval
 
 studytool.TURSO_DATABASE_URL = ""
 studytool.ANTHROPIC_API_KEY = ""
