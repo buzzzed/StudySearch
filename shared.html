@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<meta name="robots" content="noindex"/>
+<title>Shared notebook — StudySearch</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;
+  --surface:#ffffff;
+  --surface2:#f2f2f7;
+  --surface3:#e8e8ed;
+  --border:rgba(0,0,0,0.06);
+  --border2:rgba(0,0,0,0.1);
+  --text:#1d1d1f;
+  --text2:#6e6e73;
+  --text3:#aeaeb2;
+  --accent:#007aff;
+  --accent-dim:rgba(0,122,255,0.06);
+  --accent-text:#007aff;
+  --accent-border:rgba(0,122,255,0.2);
+  --amber:#ff9f0a;
+  --amber-dim:#fff8f0;
+  --amber-text:#c77800;
+  --blue:#007aff;
+  --blue-dim:rgba(0,122,255,0.06);
+  --blue-text:#007aff;
+  --blue-glow:rgba(0,122,255,0.1);
+  --blue-hover:#0066d6;
+  --blue-border:rgba(0,122,255,0.2);
+  --red:#ff3b30;
+  --red-dim:#fff5f5;
+  --green:#34c759;
+  --green-dim:#f0faf3;
+  --green-text:#248a3d;
+  --green-border:rgba(52,199,89,0.25);
+  --sans:-apple-system,BlinkMacSystemFont,'Inter','SF Pro Display','Helvetica Neue',sans-serif;
+  --serif:'Georgia',serif;
+  --mono:'SF Mono','Menlo','Courier New',monospace;
+  --r:12px; --r-sm:8px; --r-lg:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.06);
+  --shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.05);
+}
+
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:var(--sans)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{background:rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:17px;font-weight:700;letter-spacing:-.02em}.logo em{font-style:normal;color:var(--accent)}
+.pill{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--amber-dim);color:var(--amber-text);border:1px solid rgba(255,159,10,.3);padding:3px 10px;border-radius:999px}
+.cta{margin-left:auto;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:var(--r)}
+.cta:hover{background:var(--blue-hover)}
+main{max-width:860px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:26px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.by{color:var(--text2);font-size:14px;margin-top:4px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:18px 20px;margin-top:18px}
+.panel h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:1px solid transparent;border-radius:var(--r);padding:10px 12px;cursor:pointer;color:var(--text);font-size:14px}
+.doc:hover{border-color:var(--accent-border);background:var(--accent-dim)}
+.doc .t{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--accent-dim);color:var(--accent);flex-shrink:0}
+.doc .n{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}.doc .c{color:var(--text3);font-size:12px;white-space:nowrap}
+form.s{display:flex;gap:8px}
+form.s input{flex:1;min-width:0;background:var(--surface2);border:1px solid transparent;border-radius:var(--r);padding:11px 14px;font-size:15px;outline:none;font-family:var(--sans)}
+form.s input:focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,122,255,.12)}
+form.s button{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:0 20px;font-weight:600;font-size:14px;cursor:pointer}
+.res{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-top:10px;cursor:pointer;color:var(--text)}
+.res:hover{border-color:var(--accent-border)}
+.res .m{font-size:12px;font-weight:600;color:var(--text2);overflow-wrap:anywhere}.res .m span{background:var(--amber-dim);color:var(--amber-text);border-radius:4px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.res .x{font-size:14px;margin-top:4px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}.res mark{background:rgba(0,122,255,.12);color:var(--accent);border-radius:2px;padding:0 2px}
+.note{margin-top:12px;font-size:13px;color:var(--text2);line-height:1.6}
+.err{background:var(--red-dim);color:#b3261e;border:1px solid rgba(255,59,48,.3);border-radius:var(--r);padding:14px 16px;margin-top:18px}
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}.empty h1{margin-bottom:10px}
+.viewer{position:fixed;inset:0;z-index:50;display:none;justify-content:flex-end;background:rgba(0,0,0,.35)}
+.viewer.open{display:flex}
+.vp{width:min(560px,100%);height:100%;background:var(--surface);display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.vh{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.vh .g{flex:1;min-width:0}.vh .k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+.vh .d{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.vh .l{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;background:var(--amber-dim);color:var(--amber-text);padding:2px 10px;border-radius:5px}
+.vh button{background:var(--surface2);border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.vb{flex:1;overflow:auto;padding:18px 20px 30px}
+.p{border-radius:var(--r);padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--border)}
+.p.t{background:rgba(255,214,10,.16);border-color:rgba(255,159,10,.5)}.p small{display:block;font-weight:700;color:var(--amber-text);font-size:11px;margin-bottom:3px}
+@media (max-width:640px){header{padding:12px 14px}main{padding:18px 12px 50px}h1{font-size:22px}.cta{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" style="text-decoration:none;color:inherit">Study<em>Search</em></a>
+  <span class="pill">Shared · read-only</span>
+  <a class="cta" href="/app">Make your own notebook</a>
+</header>
+<main id="main"><div class="note">Loading the shared notebook…</div></main>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vd">
+  <div class="vp">
+    <div class="vh"><div class="g"><div class="k" id="vk">Passage</div><div class="d" id="vd">—</div><span class="l" id="vl"></span></div><button id="vx" aria-label="Close">×</button></div>
+    <div class="vb" id="vb"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const token = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+const API = location.origin + '/api/shared/' + encodeURIComponent(token);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+let docs = [], ret = null;
+
+async function get(path, body) {
+  let res;
+  try { res = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); }
+  catch (e) { const x = new Error("Can't reach the server. Check your connection and refresh."); x.status = 0; throw x; }
+  if (!res.ok) { const e = await res.json().catch(() => ({})); const x = new Error(typeof e.detail === 'string' ? e.detail : 'Something went wrong.'); x.status = res.status; throw x; }
+  return res.json();
+}
+function closeV() { $('viewer').classList.remove('open'); if (ret && document.body.contains(ret)) ret.focus(); }
+function openV(kind, doc, loc) { ret = document.activeElement; $('vk').textContent = kind; $('vd').textContent = doc; $('vl').textContent = loc || ''; $('vl').style.display = loc ? '' : 'none'; $('viewer').classList.add('open'); $('vx').focus(); }
+$('vx').onclick = closeV;
+$('viewer').addEventListener('click', e => { if (e.target.id === 'viewer') closeV(); });
+document.addEventListener('keydown', e => {
+  if (!$('viewer').classList.contains('open')) return;
+  if (e.key === 'Escape') closeV();
+  if (e.key === 'Tab') { const f = [...$('viewer').querySelectorAll('button')]; if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
+
+async function showPassage(r) {
+  openV('The matching passage', r.doc_name, r.location);
+  $('vb').innerHTML = `<div class="p t">${r.heading && !r.text.toLowerCase().startsWith(r.heading.toLowerCase()) ? `<strong>${esc(r.heading)}</strong><br>` : ''}${esc(r.text)}</div><button class="doc" id="more" style="margin-top:12px"><span class="n">Read the whole document</span></button>`;
+  $('more').onclick = () => showDoc(r.doc_id, r.id);
+}
+async function showDoc(id, target) {
+  const d0 = docs.find(d => d.id === id);
+  openV('Whole document', d0 ? d0.filename : 'Document', '');
+  $('vb').innerHTML = '<div class="note">Loading…</div>';
+  try {
+    const d = await get('/documents/' + encodeURIComponent(id));
+    $('vd').textContent = d.document.filename;
+    $('vb').innerHTML = d.passages.map(p => `<div class="p${p.id === target ? ' t' : ''}"${p.id === target ? ' id="tg"' : ''}><small>${esc(p.location)}${p.heading && !p.text.toLowerCase().startsWith(p.heading.toLowerCase()) ? ' · ' + esc(p.heading) : ''}</small>${esc(p.text)}</div>`).join('');
+    const t = $('tg'); if (t) t.scrollIntoView({ block: 'center' });
+  } catch (e) { $('vb').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function search(q) {
+  const out = $('out'); out.innerHTML = '<div class="note">Searching…</div>';
+  try {
+    const d = await get('/search', { query: q });
+    if (!d.results.length) { out.innerHTML = '<div class="note">Nothing in this notebook matches. Try different words.</div>'; return; }
+    out.innerHTML = d.results.map((r, i) => `<button class="res" data-i="${i}"><div class="m">${esc(r.doc_name)}<span>${esc(r.location)}</span></div><div class="x">${r.highlighted}</div></button>`).join('');
+    out.querySelectorAll('.res').forEach(b => b.onclick = () => showPassage(d.results[+b.dataset.i]));
+  } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+(async function () {
+  try {
+    const d = await get('');
+    docs = d.documents; document.title = d.session_name + ' — shared on StudySearch';
+    $('main').innerHTML = `
+      <h1>${esc(d.session_name)}</h1><div class="by">Shared by ${esc(d.shared_by)} · you can search and read, but not change anything</div>
+      <div class="panel"><h2>Search this notebook</h2>
+        <form class="s" id="f"><label class="sr-only" for="q">Search</label><input id="q" placeholder="Search for a word or idea…" maxlength="500" autocomplete="off"/><button type="submit">Search</button></form>
+        <div id="out" aria-live="polite"></div></div>
+      <div class="panel"><h2>${docs.length} document${docs.length !== 1 ? 's' : ''}</h2>
+        <div class="docs">${docs.map(x => `<button class="doc" data-id="${esc(x.id)}"><span class="t">${esc((x.file_type || '').toUpperCase())}</span><span class="n">${esc(x.filename)}</span><span class="c">${x.chunks} passages</span></button>`).join('') || '<div class="note">This notebook has no documents yet.</div>'}</div></div>
+      <p class="note">Want to ask questions of your own notes and get answers with sources? <a href="/app" style="color:var(--accent)">Create a free notebook</a>.</p>`;
+    $('f').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q); };
+    document.querySelectorAll('.doc[data-id]').forEach(b => b.onclick = () => showDoc(b.dataset.id));
+  } catch (e) {
+    $('main').innerHTML = `<div class="empty"><h1>${e.status === 404 ? "This link isn't active" : "Couldn't open this notebook"}</h1><p>${esc(e.message)}</p><p style="margin-top:18px"><a class="cta" style="margin:0" href="/app">Go to StudySearch</a></p></div>`;
+  }
+})();
+</script>
+</body>
+</html>

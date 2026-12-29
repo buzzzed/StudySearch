@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudySearch</title>
+<title>StudySearch — ask your notes, check the source</title>
+<meta name="description" content="Upload your class notes, ask questions, and see the exact passage behind every answer."/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -687,106 +687,311 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .reset-form{display:flex;flex-direction:column;gap:12px}
 .reset-link{font-size:13px;color:var(--accent);cursor:pointer;text-align:right;margin-top:-4px}
 .reset-link:hover{text-decoration:underline}
+
+/* ═════════ v5 additions: conversation thread, citations, passage viewer, a11y, mobile ═════════ */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+button,.btn-sm,.sug{font-family:var(--sans)}
+button{-webkit-tap-highlight-color:transparent}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:absolute;left:8px;top:-60px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:var(--r-sm);z-index:900;text-decoration:none;font-weight:600}
+.skip-link:focus{top:8px}
+
+/* sidebar extras */
+.doc-row{width:100%;background:none;border:none;text-align:left;font:inherit;cursor:pointer}
+.doc-row .dname{color:var(--text2)}
+.doc-row:hover .dname{color:var(--accent)}
+.ddel{opacity:.55}
+.doc-row:hover .ddel,.doc-row:focus-within .ddel{opacity:1}
+.conv-row{display:flex;align-items:center;gap:4px;border-radius:var(--r-sm)}
+.conv-row .conv-item{flex:1;min-width:0;background:none;border:none;text-align:left;font-family:var(--sans)}
+.conv-row .conv-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;opacity:0;padding:2px 6px}
+.conv-row:hover .conv-del,.conv-row:focus-within .conv-del{opacity:1}
+.conv-row .conv-del:hover{color:var(--red)}
+.sb-empty{font-size:11px;color:var(--text3);padding:3px 0;line-height:1.5}
+.sb-link{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:2px 0;font-weight:500}
+.sb-link:hover{text-decoration:underline}
+.sb-user .sb-logout{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:6px}
+.dname,.pv-doc,.src-name,.upl-name{overflow-wrap:anywhere}
+.dname{white-space:nowrap}
+
+/* topbar */
+.nb-select{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:-.01em;background:transparent;border:1px solid transparent;border-radius:var(--r-sm);padding:3px 22px 3px 6px;color:var(--text);max-width:260px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236e6e73' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center}
+.nb-select:hover{background-color:var(--surface2)}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--green-dim);color:var(--green-text);border:1px solid var(--green-border)}
+.mode-pill.off{background:var(--amber-dim);color:var(--amber-text);border-color:rgba(255,159,10,.3)}
+.mode-pill.fixture{background:#f3e8ff;color:#7e22ce;border-color:#e9d5ff}
+.btn-sm.primary{background:var(--accent);color:#fff}
+.btn-sm.primary:hover{background:var(--blue-hover)}
+.btn-sm:disabled{opacity:.4;cursor:not-allowed}
+.m-bar,.scrim{display:none}
+
+/* thread */
+.thread{flex:1;overflow-y:auto;padding:22px 24px 8px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.thread-inner{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.turn-user{align-self:flex-end;max-width:85%;background:var(--accent);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 16px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn-ai{display:flex;flex-direction:column;gap:10px;animation:fadeUp .25s ease}
+.ai-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.ai-card.declined{border-color:rgba(255,159,10,.35)}
+.ai-card.errored{border-color:rgba(255,59,48,.3)}
+.ai-head{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(0,122,255,.04),rgba(0,122,255,.02));font-size:12px;color:var(--text3)}
+.ai-head .aap-badge{background:var(--accent)}
+.ai-card.declined .aap-badge{background:var(--amber)}
+.ai-card.errored .aap-badge{background:var(--red)}
+.ai-body{padding:16px 20px;font-size:15px;line-height:1.75;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-status{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text3);padding:2px 0}
+.cursor{display:inline-block;width:7px;height:15px;background:var(--accent);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite;border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;padding:0 6px;margin:0 1px;border-radius:9px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border);font-size:11px;font-weight:700;cursor:pointer;vertical-align:1px;line-height:1;font-family:var(--sans)}
+.chip:hover{background:var(--accent);color:#fff}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--r);font-size:13px;line-height:1.55;background:var(--amber-dim);color:var(--amber-text);border:1px solid rgba(255,159,10,.3)}
+.notice.info{background:var(--accent-dim);color:#0b5cc4;border-color:var(--accent-border)}
+.notice.err{background:var(--red-dim);color:#b3261e;border-color:rgba(255,59,48,.3)}
+.notice .nb{flex:1}
+.notice button,.ai-actions button{font-family:var(--sans);font-size:12px;font-weight:600;border:none;border-radius:var(--r-sm);padding:6px 12px;cursor:pointer;background:rgba(0,0,0,.06);color:inherit}
+.notice button:hover,.ai-actions button:hover{background:rgba(0,0,0,.1)}
+.ai-actions{display:flex;gap:8px;padding:0 20px 14px}
+.src-block{padding:0 20px 16px}
+.src-title{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin:2px 0 8px}
+.src-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--surface2);border:1px solid transparent;border-radius:var(--r);padding:10px 12px;margin-bottom:6px;cursor:pointer;font-family:var(--sans);color:var(--text);transition:all .15s}
+.src-item:hover{border-color:var(--accent-border);background:var(--accent-dim)}
+.src-item .ref{flex-shrink:0;font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:9px;padding:1px 8px;margin-top:1px}
+.src-item.cand .ref{background:var(--text3)}
+.src-item .meta{font-size:12px;color:var(--text2);font-weight:600;overflow-wrap:anywhere}
+.src-item .meta span{color:var(--amber-text);background:var(--amber-dim);border-radius:4px;padding:1px 7px;margin-left:6px;font-weight:600;white-space:nowrap}
+.src-item .snip{font-size:13px;color:var(--text2);margin-top:3px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.src-item .snip mark{background:rgba(0,122,255,.12);color:var(--accent);border-radius:2px;padding:0 2px}
+details.cands{padding:0 20px 16px}
+details.cands>summary{cursor:pointer;font-size:13px;color:var(--text3);font-weight:500;padding:4px 0;list-style:none}
+details.cands>summary::-webkit-details-marker{display:none}
+details.cands>summary::before{content:'▸ ';}
+details.cands[open]>summary::before{content:'▾ ';}
+details.cands>summary:hover{color:var(--accent)}
+.sr-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden}
+
+/* welcome / empty states */
+.welcome .btn-big{margin-top:6px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:12px 24px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.welcome .btn-big:hover{background:var(--blue-hover)}
+.welcome .sub-actions{margin-top:14px;font-size:12px;color:var(--text3)}
+.welcome .step-done .wchip-n{background:var(--green)}
+.empty-card{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:14px;line-height:1.7}
+.empty-card h3{font-size:17px;color:var(--text);margin-bottom:6px;font-weight:600}
+.empty-card button{margin-top:14px}
+
+/* composer */
+.composer{padding:10px 24px 16px;border-top:1px solid var(--border);background:rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex-shrink:0}
+.composer-inner{max-width:820px;margin:0 auto}
+.composer .search-box textarea{flex:1;background:none;border:none;outline:none;font-family:var(--sans);font-size:15px;color:var(--text);resize:none;max-height:140px;line-height:1.5;padding:2px 0}
+.composer .search-box textarea::placeholder{color:var(--text3)}
+.composer .search-box{align-items:flex-end;padding:9px 12px 9px 16px}
+.composer .btn-row{display:flex;gap:8px;align-items:center}
+.composer .sec-btn{background:var(--surface2);color:var(--accent);border:none;border-radius:var(--r);padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;height:36px;white-space:nowrap}
+.composer .sec-btn:hover{background:var(--surface3)}
+.composer .sec-btn:disabled{opacity:.4;cursor:not-allowed}
+.composer .search-btn{height:36px;padding:0 18px}
+.composer .hint{font-size:11.5px;color:var(--text3);margin-top:7px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.search-btn.stop{background:var(--red)}
+
+/* passage viewer (drawer) */
+.viewer{position:fixed;inset:0;z-index:350;display:none;justify-content:flex-end;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.viewer.open{display:flex}
+.viewer-panel{width:min(560px,100%);height:100%;background:var(--surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slideIn .22s ease}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.pv-head{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.pv-head .grow{flex:1;min-width:0}
+.pv-kicker{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+.pv-doc{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.pv-loc{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;background:var(--amber-dim);color:var(--amber-text);padding:2px 10px;border-radius:5px}
+.pv-x{background:var(--surface2);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:var(--text2);flex-shrink:0}
+.pv-x:hover{background:var(--surface3)}
+.pv-body{flex:1;overflow-y:auto;padding:18px 20px 24px}
+.pv-pass{background:rgba(255,214,10,.16);border:1px solid rgba(255,159,10,.45);border-radius:var(--r);padding:14px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv-heading{font-weight:700;margin-bottom:6px}
+.pv-ctx{border-radius:var(--r);padding:10px 14px;font-size:13px;line-height:1.7;color:var(--text2);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);margin:8px 0;max-height:130px;overflow:auto}
+.pv-ctx small{display:block;font-weight:700;color:var(--text3);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.pv-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pv-actions button{background:var(--surface2);border:none;border-radius:var(--r);padding:8px 14px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.pv-actions button:hover{background:var(--surface3)}
+.pv-doc-pass{border-radius:var(--r);padding:10px 14px;margin-bottom:8px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--border)}
+.pv-doc-pass.target{background:rgba(255,214,10,.16);border-color:rgba(255,159,10,.55)}
+.pv-doc-pass small{display:block;font-weight:700;color:var(--amber-text);font-size:11px;margin-bottom:3px}
+.pv-pass mark,.pv-doc-pass mark{background:none}
+
+/* upload queue */
+.upl-list{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;max-height:200px;overflow:auto}
+.upl-row{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;background:var(--surface2);border-radius:var(--r-sm);font-size:13px}
+.upl-ic{width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;background:var(--text3)}
+.upl-row.ok .upl-ic{background:var(--green)}
+.upl-row.err .upl-ic{background:var(--red)}
+.upl-row.work .upl-ic{background:var(--accent)}
+.upl-name{font-weight:600;color:var(--text)}
+.upl-msg{color:var(--text2);font-size:12px;margin-top:1px;line-height:1.5}
+.upl-row.err .upl-msg{color:#b3261e}
+.upl-bar{height:3px;background:var(--surface3);border-radius:2px;margin-top:6px;overflow:hidden}
+.upl-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s}
+.upl-warn{color:var(--amber-text)}
+
+/* study loop */
+.fv-note{font-size:12.5px;color:var(--text3);line-height:1.6}
+.qz-opt{width:100%;text-align:left;font-family:var(--sans)}
+.qz-hist{display:flex;flex-direction:column;gap:8px}
+.qz-hist-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;font-size:13px;cursor:pointer;width:100%;text-align:left;font-family:var(--sans);color:var(--text)}
+.qz-hist-row:hover{border-color:var(--accent-border)}
+.qz-hist-row .sc{margin-left:auto;font-weight:700;color:var(--accent)}
+.qz-miss{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;text-align:left}
+.qz-miss.ok{border-color:var(--green-border)}
+.qz-miss h4{font-size:14px;font-weight:600;margin-bottom:8px;line-height:1.5}
+.qz-miss .ans{font-size:13px;line-height:1.7;color:var(--text2)}
+.qz-miss .ans b.good{color:var(--green-text)}
+.qz-miss .ans b.bad{color:var(--red)}
+.qz-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.qz-actions .fv-btn.sec{background:var(--surface2);color:var(--accent)}
+.fc-card-wrap{outline-offset:6px}
+.fc-src{font-size:12px}
+.fc-src button{background:none;border:none;color:var(--accent);cursor:pointer;font-weight:600;font-size:12px}
+.reset-note{font-size:13px;color:var(--text2);line-height:1.6;background:var(--accent-dim);padding:12px 14px;border-radius:var(--r-sm)}
+.auth-ok{display:none;font-size:13px;color:var(--green-text);background:var(--green-dim);border:1px solid var(--green-border);padding:10px 12px;border-radius:var(--r-sm)}
+.auth-ok.show{display:block}
+.reset-link,.linklike{background:none;border:none;font:inherit;font-size:13px;color:var(--accent);cursor:pointer;text-align:center;padding:4px}
+.sb-label .sb-add{padding:2px 6px}
+
+/* ═════════ mobile ═════════ */
+@media (max-width:820px){
+  body{font-size:15px}
+  .layout{flex-direction:column;height:100dvh}
+  .m-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0}
+  .m-bar .logo{font-size:16px}
+  .m-bar .m-menu{background:var(--surface2);border:none;border-radius:var(--r-sm);width:40px;height:40px;font-size:20px;cursor:pointer;color:var(--text)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:420;transform:translateX(-102%);transition:transform .22s ease;background:rgba(255,255,255,.98);box-shadow:var(--shadow-lg)}
+  body.drawer-open .sidebar{transform:none}
+  body.drawer-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:410}
+  .conv-row .conv-del,.ddel{opacity:1}
+  .topbar,.comm-topbar,.fv-topbar{padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .tb-btns{flex-wrap:nowrap;gap:6px;width:100%;justify-content:space-between}
+  .tb-btns .btn-sm{padding:7px 10px;font-size:12.5px}
+  .tb-btns .mode-pill{padding:3px 8px;font-size:10.5px;white-space:nowrap}
+  .tb-left{width:100%}
+  .sugs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .sugs .sug{flex-shrink:0;white-space:nowrap}
+  .composer .hint{display:none}
+  .composer .search-box{min-width:0;padding-left:12px}
+  .composer .search-box textarea{min-width:0;width:100%}
+  .composer .sec-btn{padding:0 10px;font-size:12px}
+  .composer .search-btn{padding:0 16px}
+  .composer .search-row{gap:6px!important}
+  .thread{padding:14px 12px 6px}
+  .turn-user{max-width:92%}
+  .ai-body{padding:14px 14px}
+  .src-block,details.cands{padding-left:14px;padding-right:14px}
+  .composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .composer .hint .kbd{display:none}
+  .viewer-panel{width:100%}
+  .fv-body,.comm-feed,.comm-filters{padding-left:14px;padding-right:14px}
+  .fv-controls{flex-direction:column;align-items:stretch}
+  .fc-card-wrap{height:260px}
+  .nb-select{max-width:190px}
+  .toast{left:12px;right:12px;bottom:12px}
+  .auth-box{padding:26px 20px}
+  .modal{padding:20px;max-height:92dvh;overflow:auto}
+  .btn-sm,.fv-btn,.fc-nav-btn,.sec-btn,.search-btn,.nav-tab{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.doc-row{width:auto}
+.doc-open{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:none;cursor:pointer;font:inherit;text-align:left;padding:0;color:inherit}
+.nav-tab{font-family:var(--sans)}
+.hint .kbd{white-space:nowrap}
+
+.nav-tabs{flex-wrap:nowrap;padding:8px 8px}
+.nav-tab{flex:1 1 auto;min-width:0;padding:7px 4px!important;font-size:11.5px!important;text-align:center}
+@media (min-width:821px){.sidebar{width:268px}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#composerInput">Skip to the question box</a>
 
 <div class="layout">
 
+  <div class="m-bar">
+    <button class="m-menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+    <div class="logo">Study<em>Search</em></div>
+    <span id="mBarView" style="margin-left:auto;font-size:13px;color:var(--text3)"></span>
+  </div>
+  <div class="scrim" id="scrim"></div>
+
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Notebook navigation">
     <div class="sb-head">
       <div class="logo">Study<em>Search</em></div>
-      <div class="logo-sub">AI Study Tool</div>
+      <div class="logo-sub">Ask your notes. Check the source.</div>
     </div>
 
-    <div class="nav-tabs">
-      <button class="nav-tab active" id="navStudy" onclick="switchView('study')">Study</button>
+    <nav class="nav-tabs" aria-label="Sections">
+      <button class="nav-tab active" id="navStudy" onclick="switchView('study')" aria-current="page">Study</button>
       <button class="nav-tab" id="navFlashcards" onclick="switchView('flashcards')">Cards</button>
       <button class="nav-tab" id="navQuiz" onclick="switchView('quiz')">Quiz</button>
       <button class="nav-tab" id="navProgress" onclick="switchView('progress')">Progress</button>
       <button class="nav-tab" id="navCommunity" onclick="switchView('community')">Community</button>
-    </div>
+    </nav>
 
     <div class="sb-sec">
-      <div class="sb-label">Documents <button class="sb-add" onclick="openUpload()">+</button></div>
-      <div class="doc-list" id="docList">
-        <div style="font-size:11px;color:var(--text3);padding:3px 0">No documents yet</div>
-      </div>
+      <div class="sb-label"><span id="docHeading">Documents</span> <button class="sb-add" onclick="openUpload()" aria-label="Add documents" title="Add documents">+</button></div>
+      <div class="doc-list" id="docList"><div class="sb-empty">No documents yet</div></div>
     </div>
 
-    <div class="sb-sec" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
-      <div class="sb-label">AI Explanations <button class="sb-add" onclick="newSession()" title="Clear session">↺</button></div>
-      <div class="conv-list" id="convList">
-        <div style="font-size:11px;color:var(--text3);padding:3px 0">None yet</div>
-      </div>
+    <div class="sb-sec" style="flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:90px">
+      <div class="sb-label"><span>Conversations</span> <button class="sb-add" onclick="newChat()" aria-label="Start a new conversation" title="New conversation">+</button></div>
+      <div class="conv-list" id="convList" style="max-height:none;flex:1"><div class="sb-empty">Your questions are saved here.</div></div>
     </div>
 
     <div class="sb-user" id="sbUser" style="display:none">
-      <div class="sb-avatar" id="sbAvatar">?</div>
+      <div class="sb-avatar" id="sbAvatar" aria-hidden="true">?</div>
       <div class="sb-user-info">
         <div class="sb-username" id="sbUsername">—</div>
         <div class="sb-useremail" id="sbEmail">—</div>
       </div>
-      <button class="sb-logout" onclick="logout()" title="Sign out">↪</button>
+      <button class="sb-logout" onclick="logout()" aria-label="Sign out" title="Sign out">↪</button>
     </div>
   </aside>
 
   <!-- MAIN -->
-  <div class="main">
+  <main class="main" id="main">
 
     <!-- STUDY VIEW -->
     <div class="study-view active" id="studyView">
-
-    <div class="topbar">
-      <div class="tb-left">
-        <div class="status-dot"></div>
-        <div>
-          <div class="tb-title" id="tbTitle">StudySearch</div>
-          <div class="tb-sub" id="tbSub">Upload material to begin</div>
+      <div class="topbar">
+        <div class="tb-left">
+          <div>
+            <label class="sr-only" for="nbSelect">Notebook</label>
+            <select class="nb-select" id="nbSelect" aria-label="Notebook"></select>
+            <div class="tb-sub" id="tbSub">Add your notes to begin</div>
+          </div>
+        </div>
+        <div class="tb-btns">
+          <span class="mode-pill" id="modePill" title="">…</span>
+          <button class="btn-sm" id="newChatBtn" onclick="newChat()">New chat</button>
+          <button class="btn-sm" id="shareBtn" onclick="shareSession()">Share</button>
+          <button class="btn-sm primary" onclick="openUpload()">+ Upload</button>
         </div>
       </div>
-      <div class="tb-btns">
-        <button class="btn-sm" onclick="shareSession()">Share</button>
-        <button class="btn-sm" onclick="openUpload()">+ Upload</button>
-      </div>
-    </div>
 
-    <!-- SEARCH BAR -->
-    <div class="search-wrap">
-      <div class="search-row">
-        <div class="search-box">
-          <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          </svg>
-          <input type="text" id="queryInput" placeholder="Search your notes..." disabled onkeydown="handleKey(event)"/>
-        </div>
-        <button class="search-btn" id="searchBtn" onclick="runSearch()" disabled>Search</button>
+      <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversation">
+        <div class="thread-inner" id="threadInner"></div>
       </div>
-      <div class="mode-badge">
-        <span class="mode-dot"></span>
-        AI answers directly from your uploaded notes
-      </div>
-      <div class="sugs hidden" id="sugsBar"></div>
-    </div>
 
-    <!-- RESULTS -->
-    <div class="results-area" id="resultsArea">
-      <div class="welcome" id="welcome">
-        <div class="welcome-icon">
-          <svg viewBox="0 0 26 26" fill="none"><path d="M13 3L4 8v10l9 5 9-5V8L13 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 8l9 5m0 0l9-5m-9 5v10" stroke="currentColor" stroke-width="1.4"/></svg>
+      <form class="composer" id="composer" onsubmit="event.preventDefault();ask()" aria-label="Ask a question">
+        <div class="composer-inner">
+          <div class="sugs hidden" id="sugsBar" aria-label="Suggested questions" style="margin:0 0 10px"></div>
+          <div class="search-row" style="gap:8px">
+            <div class="search-box">
+              <textarea id="composerInput" rows="1" maxlength="2000" placeholder="Add notes first, then ask a question…" aria-label="Your question" disabled></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="sec-btn" id="searchOnlyBtn" onclick="searchOnly()" disabled title="Show matching passages without an AI answer">Search only</button>
+              <button type="submit" class="search-btn" id="askBtn" disabled>Ask</button>
+            </div>
+          </div>
+          <div class="hint"><span id="composerHint">Answers cite the exact passage in your notes. If the notes don't say, it will tell you.</span><span class="kbd">Enter to send · Shift+Enter for a new line</span></div>
         </div>
-        <h2>Ask anything about your notes</h2>
-        <p>Upload your slides, PDFs, or notes — then ask any question. AI reads the relevant sections and gives you a direct answer, like a smart search engine for your own material.</p>
-        <div class="welcome-chips">
-          <div class="wchip"><span class="wchip-n">1</span>Upload PPTX / PDF / notes</div>
-          <div class="wchip"><span class="wchip-n">2</span>Ask any question</div>
-          <div class="wchip"><span class="wchip-n">3</span>Get a direct AI answer</div>
-        </div>
-      </div>
-    </div>
-
+      </form>
     </div><!-- /study-view -->
 
     <!-- COMMUNITY VIEW -->
@@ -796,7 +1001,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
         <div class="comm-topbar-left">
           <div class="status-dot" style="background:var(--blue)"></div>
           <div>
-            <div class="tb-title">Community</div>
+            <h1 class="tb-title" style="margin:0">Community</h1>
             <div class="tb-sub">Share and discover study materials by AP class</div>
           </div>
         </div>
@@ -833,70 +1038,95 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 
     </div><!-- /community-view -->
 
+
     <!-- FLASHCARDS VIEW -->
     <div class="feature-view" id="flashcardsView">
       <div class="fv-topbar">
-        <div class="tb-left"><div class="status-dot" style="background:var(--amber)"></div><div><div class="tb-title">Flashcards</div><div class="tb-sub">AI-generated from your documents</div></div></div>
+        <div class="tb-left"><div class="status-dot" style="background:var(--amber)"></div><div><h1 class="tb-title" style="margin:0">Flashcards</h1><div class="tb-sub">Made from your documents, each with its source</div></div></div>
       </div>
       <div class="fv-body" id="fcBody">
         <div class="fv-controls">
-          <input class="fv-input" id="fcTopic" placeholder="Topic (optional — leave blank for all)" />
-          <select class="fv-select" id="fcCount"><option value="5">5 cards</option><option value="10" selected>10 cards</option><option value="15">15 cards</option><option value="20">20 cards</option></select>
+          <input class="fv-input" id="fcTopic" placeholder="Topic (optional — leave blank for everything)" aria-label="Flashcard topic"/>
+          <select class="fv-select" id="fcCount" aria-label="Number of cards"><option value="5">5 cards</option><option value="10" selected>10 cards</option><option value="15">15 cards</option><option value="20">20 cards</option></select>
           <button class="fv-btn" id="fcGenBtn" onclick="generateFlashcards()">Generate</button>
         </div>
-        <div id="fcArea">
-          <div class="comm-empty"><h3>Generate flashcards</h3><p>Upload documents first, then generate flashcards from your study material.</p></div>
-        </div>
+        <div id="fcArea" aria-live="polite"></div>
       </div>
     </div>
 
     <!-- QUIZ VIEW -->
     <div class="feature-view" id="quizView">
       <div class="fv-topbar">
-        <div class="tb-left"><div class="status-dot" style="background:var(--green)"></div><div><div class="tb-title">Quiz Mode</div><div class="tb-sub">Test yourself with AI-generated questions</div></div></div>
+        <div class="tb-left"><div class="status-dot" style="background:var(--green)"></div><div><h1 class="tb-title" style="margin:0">Quiz</h1><div class="tb-sub">Test yourself, then review what you missed against your notes</div></div></div>
       </div>
       <div class="fv-body" id="quizBody">
         <div class="fv-controls">
-          <input class="fv-input" id="quizTopic" placeholder="Topic (optional)" />
-          <select class="fv-select" id="quizCount"><option value="5" selected>5 questions</option><option value="10">10 questions</option></select>
-          <button class="fv-btn" id="quizGenBtn" onclick="generateQuiz()">Start Quiz</button>
+          <input class="fv-input" id="quizTopic" placeholder="Topic (optional)" aria-label="Quiz topic"/>
+          <select class="fv-select" id="quizCount" aria-label="Number of questions"><option value="5" selected>5 questions</option><option value="10">10 questions</option></select>
+          <button class="fv-btn" id="quizGenBtn" onclick="generateQuiz()">Start quiz</button>
         </div>
-        <div id="quizArea">
-          <div class="comm-empty"><h3>Start a quiz</h3><p>Upload documents first, then test your knowledge with AI-generated questions.</p></div>
-        </div>
+        <div id="quizArea" aria-live="polite"></div>
       </div>
     </div>
 
     <!-- PROGRESS VIEW -->
     <div class="feature-view" id="progressView">
       <div class="fv-topbar">
-        <div class="tb-left"><div class="status-dot" style="background:var(--green)"></div><div><div class="tb-title">Progress</div><div class="tb-sub">Track your study activity</div></div></div>
+        <div class="tb-left"><div class="status-dot" style="background:var(--green)"></div><div><h1 class="tb-title" style="margin:0">Progress</h1><div class="tb-sub">Your study activity in this notebook</div></div></div>
       </div>
       <div class="fv-body" id="progressBody">
-        <div id="progressArea"><div class="comm-empty"><h3>No activity yet</h3><p>Start studying to see your progress here.</p></div></div>
+        <div id="progressArea"></div>
       </div>
     </div>
 
+  </main>
+</div>
+
+<!-- PASSAGE VIEWER -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="pvDoc" onclick="if(event.target===this)closeViewer()">
+  <div class="viewer-panel">
+    <div class="pv-head">
+      <div class="grow">
+        <div class="pv-kicker" id="pvKicker">From your notes</div>
+        <div class="pv-doc" id="pvDoc">—</div>
+        <span class="pv-loc" id="pvLoc">—</span>
+      </div>
+      <button class="pv-x" onclick="closeViewer()" aria-label="Close passage viewer" data-autofocus>×</button>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
   </div>
 </div>
 
 <!-- SHARE MODAL -->
 <div class="modal-bg" id="shareModal">
-  <div class="modal" style="max-width:440px">
-    <h3>Share your notebook</h3>
-    <p>Anyone with this link can view your uploaded documents (read-only).</p>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" style="max-width:460px">
+    <h3 id="shareTitle">Share this notebook</h3>
+    <p id="shareText">Anyone with the link can search and read these documents. They can't change anything or see your other notebooks.</p>
     <div class="share-url-box">
-      <input class="share-url-input" id="shareUrl" readonly />
-      <button class="share-copy-btn" onclick="copyShareUrl()">Copy</button>
+      <input class="share-url-input" id="shareUrl" readonly aria-label="Share link" />
+      <button class="share-copy-btn" id="shareCopyBtn" onclick="copyShareUrl()">Copy</button>
     </div>
-    <div class="modal-foot"><button class="btn-cancel" onclick="document.getElementById('shareModal').classList.remove('open')">Close</button></div>
+    <div class="modal-foot">
+      <button class="btn-cancel" id="shareRevokeBtn" onclick="revokeShare()" style="margin-right:auto;color:var(--red)">Stop sharing</button>
+      <button class="btn-ok" onclick="closeShare()" data-autofocus>Done</button>
+    </div>
   </div>
+</div>
+
+<!-- NEW NOTEBOOK MODAL -->
+<div class="modal-bg" id="nbModal">
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="nbTitle" style="max-width:400px" onsubmit="event.preventDefault();createNotebook()">
+    <h3 id="nbTitle">New notebook</h3>
+    <p>A notebook keeps one course or topic's documents, questions and quizzes together.</p>
+    <input class="paste-name" id="nbName" maxlength="80" placeholder="e.g. Biology — Unit 3" aria-label="Notebook name" data-autofocus/>
+    <div class="modal-foot"><button type="button" class="btn-cancel" onclick="closeNb()">Cancel</button><button type="submit" class="btn-ok">Create</button></div>
+  </form>
 </div>
 
 <!-- NEW POST MODAL -->
 <div class="modal-bg newpost-modal" id="newPostModal">
-  <div class="modal">
-    <h3>Share with the community</h3>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="npTitleH" style="max-height:92vh;overflow:auto">
+    <h3 id="npTitleH">Share with the community</h3>
     <p>Post study materials, ask questions, or share resources with fellow AP students.</p>
     <div class="np-field">
       <label class="np-label">AP Class</label>
@@ -937,12 +1167,12 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 
 <!-- UPLOAD MODAL -->
 <div class="modal-bg" id="uploadModal">
-  <div class="modal">
-    <h3>Add study material</h3>
-    <p>Upload a presentation or notes. Parsing happens locally — no AI involved at this stage.</p>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <h3 id="uploadTitle">Add study material</h3>
+    <p>PPTX, PDF, DOCX, TXT or Markdown, up to 50 MB each. Text is read on the server; a file only counts once it says “searchable”.</p>
     <div class="drop-zone" id="dropZone">
-      <input type="file" id="fileInput" accept=".pptx,.pdf,.txt,.docx,.md" multiple/>
-      <svg class="dz-icon" viewBox="0 0 34 34" fill="none">
+      <input type="file" id="fileInput" accept=".pptx,.pdf,.txt,.docx,.md" multiple aria-label="Choose files to upload"/>
+      <svg class="dz-icon" viewBox="0 0 34 34" fill="none" aria-hidden="true">
         <rect x="6" y="4" width="15" height="20" rx="2" stroke="currentColor" stroke-width="1.4"/>
         <path d="M21 4l6 6v16a2 2 0 01-2 2H10" stroke="currentColor" stroke-width="1.4"/>
         <path d="M21 4v6h6" stroke="currentColor" stroke-width="1.4"/>
@@ -950,32 +1180,26 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
         <path d="M25 22v6M22 25h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
       </svg>
       <h4>Drop files or click to browse</h4>
-      <span>PPTX slides parsed slide-by-slide</span>
-      <div class="ftags">
-        <span class="ftag">PPTX</span><span class="ftag">PDF</span><span class="ftag">TXT</span>
-        <span class="ftag">DOCX</span><span class="ftag">MD</span>
-      </div>
+      <span>Slides are read slide by slide, PDFs page by page</span>
+      <div class="ftags"><span class="ftag">PPTX</span><span class="ftag">PDF</span><span class="ftag">TXT</span><span class="ftag">DOCX</span><span class="ftag">MD</span></div>
     </div>
-    <div id="progWrap" class="prog-wrap hidden">
-      <div class="prog-label" id="progLabel">Processing...</div>
-      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-    </div>
+    <div class="upl-list" id="uplList" aria-live="polite"></div>
     <div class="divider"><span>or paste text</span></div>
-    <input class="paste-name" id="pasteName" placeholder="Document name (optional)"/>
-    <textarea class="paste-area" id="pasteText" placeholder="Paste lecture notes, slide text, anything..."></textarea>
+    <input class="paste-name" id="pasteName" placeholder="Name (optional)" aria-label="Name for pasted text"/>
+    <textarea class="paste-area" id="pasteText" placeholder="Paste lecture notes, slide text, anything…" aria-label="Text to add"></textarea>
     <div class="modal-foot">
-      <button class="btn-cancel" onclick="closeUpload()">Cancel</button>
+      <button class="btn-cancel" onclick="closeUpload()">Done</button>
       <button class="btn-ok" onclick="submitPaste()">Add text</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- USER PROFILE OVERLAY -->
 <div class="profile-overlay" id="profileOverlay" onclick="if(event.target===this)closeProfile()">
-  <div class="profile-card" style="position:relative">
-    <button class="profile-close" onclick="closeProfile()">×</button>
+  <div class="profile-card" role="dialog" aria-modal="true" aria-label="User profile" style="position:relative">
+    <button class="profile-close" onclick="closeProfile()" aria-label="Close profile" data-autofocus>×</button>
     <div class="profile-header">
       <div class="profile-avatar" id="profAvatar">?</div>
       <div class="profile-info">
@@ -1000,581 +1224,1070 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 </div>
 
 <!-- AUTH OVERLAY -->
-<div class="auth-overlay" id="authOverlay">
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authLogo">
   <div class="auth-box">
-    <div class="auth-logo">Study<em>Search</em></div>
-    <div class="auth-tagline">Your AI-powered study assistant</div>
+    <div class="auth-logo" id="authLogo">Study<em>Search</em></div>
+    <div class="auth-tagline">Ask questions about your own notes — and see exactly where each answer comes from.</div>
 
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign in</button>
-      <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Create account</button>
+    <div class="auth-tabs" id="authTabs" role="tablist">
+      <button class="auth-tab active" id="tabLogin" role="tab" onclick="switchTab('login')">Sign in</button>
+      <button class="auth-tab" id="tabSignup" role="tab" onclick="switchTab('signup')">Create account</button>
     </div>
 
-    <!-- LOGIN FORM -->
-    <div id="loginForm" class="auth-form">
-      <div class="auth-error" id="loginError"></div>
+    <form id="loginForm" class="auth-form" onsubmit="event.preventDefault();doLogin()">
+      <div class="auth-ok" id="loginOk" role="status"></div>
+      <div class="auth-error" id="loginError" role="alert"></div>
       <div class="auth-field">
-        <label class="auth-label">Email</label>
-        <input class="auth-input" id="loginEmail" type="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+        <label class="auth-label" for="loginEmail">Email</label>
+        <input class="auth-input" id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"/>
       </div>
       <div class="auth-field">
-        <label class="auth-label">Password</label>
-        <input class="auth-input" id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+        <label class="auth-label" for="loginPassword">Password</label>
+        <input class="auth-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"/>
       </div>
-      <button class="auth-btn" id="loginBtn" onclick="doLogin()">Sign in</button>
-      <div class="reset-link" onclick="switchTab('reset')">Forgot password?</div>
-      <div class="auth-divider">Don't have an account? <a href="#" onclick="switchTab('signup');return false;" style="color:var(--accent);text-decoration:none">Create one</a></div>
-    </div>
+      <button class="auth-btn" id="loginBtn" type="submit">Sign in</button>
+      <button type="button" class="reset-link" onclick="switchTab('reset')">Forgot password?</button>
+    </form>
 
-    <!-- RESET FORM -->
-    <div id="resetForm" class="auth-form" style="display:none">
-      <div class="auth-error" id="resetError"></div>
-      <div id="resetStep1">
-        <div class="auth-field">
-          <label class="auth-label">Email</label>
-          <input class="auth-input" id="resetEmail" type="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')requestReset()"/>
-        </div>
-        <button class="auth-btn" onclick="requestReset()">Send Reset Token</button>
+    <form id="resetForm" class="auth-form" style="display:none" onsubmit="event.preventDefault();requestReset()">
+      <div class="auth-error" id="resetError" role="alert"></div>
+      <div class="auth-ok" id="resetOk" role="status"></div>
+      <p class="reset-note" id="resetIntro">Enter the email you signed up with. If an account exists, we'll email a link to choose a new password.</p>
+      <div class="auth-field">
+        <label class="auth-label" for="resetEmail">Email</label>
+        <input class="auth-input" id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com"/>
       </div>
-      <div id="resetStep2" style="display:none">
-        <div class="auth-field">
-          <label class="auth-label">Reset Token</label>
-          <input class="auth-input" id="resetToken" type="text" placeholder="Paste your reset token"/>
-        </div>
-        <div class="auth-field">
-          <label class="auth-label">New Password <span style="color:var(--text3);font-weight:400">(min. 6 characters)</span></label>
-          <input class="auth-input" id="resetNewPw" type="password" placeholder="New password" onkeydown="if(event.key==='Enter')doReset()"/>
-        </div>
-        <button class="auth-btn" onclick="doReset()">Reset Password</button>
-      </div>
-      <div class="auth-divider"><a href="#" onclick="switchTab('login');return false;" style="color:var(--accent);text-decoration:none">Back to Sign in</a></div>
-    </div>
+      <button class="auth-btn" id="resetBtn" type="submit">Email me a reset link</button>
+      <button type="button" class="reset-link" onclick="switchTab('login')">Back to sign in</button>
+    </form>
 
-    <!-- SIGNUP FORM -->
-    <div id="signupForm" class="auth-form" style="display:none">
-      <div class="auth-error" id="signupError"></div>
+    <form id="newPwForm" class="auth-form" style="display:none" onsubmit="event.preventDefault();doReset()">
+      <div class="auth-error" id="newPwError" role="alert"></div>
+      <p class="reset-note">Choose a new password. You'll be signed out everywhere else.</p>
       <div class="auth-field">
-        <label class="auth-label">Name</label>
-        <input class="auth-input" id="signupName" type="text" placeholder="Your name" onkeydown="if(event.key==='Enter')doSignup()"/>
+        <label class="auth-label" for="newPw">New password <span style="color:var(--text3);font-weight:400">(at least 6 characters)</span></label>
+        <input class="auth-input" id="newPw" type="password" autocomplete="new-password" placeholder="New password"/>
       </div>
       <div class="auth-field">
-        <label class="auth-label">Email</label>
-        <input class="auth-input" id="signupEmail" type="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doSignup()"/>
+        <label class="auth-label" for="newPw2">Confirm new password</label>
+        <input class="auth-input" id="newPw2" type="password" autocomplete="new-password" placeholder="Repeat it"/>
+      </div>
+      <button class="auth-btn" id="newPwBtn" type="submit">Set new password</button>
+      <button type="button" class="reset-link" id="newPwAgain" style="display:none" onclick="switchTab('reset')">Request a new link</button>
+    </form>
+
+    <form id="signupForm" class="auth-form" style="display:none" onsubmit="event.preventDefault();doSignup()">
+      <div class="auth-error" id="signupError" role="alert"></div>
+      <div class="auth-field">
+        <label class="auth-label" for="signupName">Name</label>
+        <input class="auth-input" id="signupName" type="text" autocomplete="nickname" placeholder="Your name"/>
       </div>
       <div class="auth-field">
-        <label class="auth-label">Password <span style="color:var(--text3);font-weight:400">(min. 6 characters)</span></label>
-        <input class="auth-input" id="signupPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignup()"/>
+        <label class="auth-label" for="signupEmail">Email</label>
+        <input class="auth-input" id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"/>
       </div>
-      <button class="auth-btn" id="signupBtn" onclick="doSignup()">Create account</button>
-      <div class="auth-divider">Already have an account? <a href="#" onclick="switchTab('login');return false;" style="color:var(--accent);text-decoration:none">Sign in</a></div>
-    </div>
+      <div class="auth-field">
+        <label class="auth-label" for="signupPassword">Password <span style="color:var(--text3);font-weight:400">(at least 6 characters)</span></label>
+        <input class="auth-input" id="signupPassword" type="password" autocomplete="new-password" placeholder="••••••••"/>
+      </div>
+      <button class="auth-btn" id="signupBtn" type="submit">Create account</button>
+    </form>
   </div>
 </div>
 
 <script>
+'use strict';
 const API = window.location.origin + '/api';
+const $ = id => document.getElementById(id);
+const S = { token: null, user: null, sid: null, notebooks: [], docs: [], convId: null, convs: [], health: null,
+            busy: false, abort: null, shareToken: null, view: 'study', srcReg: [] };
+var currentUser = null;           // used by the community/profile code below
+let resetToken = null;
 
-let sessionId       = null;
-let currentQuery    = '';
-let currentConvId   = null;
-let currentChunkIds = [];
-let authToken       = null;
-let currentUser     = null;
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); }
+function shortTime(ts) { return new Date(ts * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
 
-// ─── INIT ─────────────────────────────────────────────────────────────────────
+class ApiError extends Error { constructor(msg, status, code) { super(msg); this.status = status; this.code = code; } }
+
+async function api(path, method = 'GET', body = null, opts = {}) {
+  const headers = {};
+  if (S.token) headers['Authorization'] = `Bearer ${S.token}`;
+  let payload;
+  if (body instanceof FormData) payload = body;
+  else if (body !== null && body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(API + path, { method, headers, body: payload, signal: opts.signal }); }
+  catch (e) {
+    if (e.name === 'AbortError') throw e;
+    throw new ApiError("Can't reach the server. Check your connection and try again.", 0, 'network');
+  }
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    let msg = typeof e.detail === 'string' ? e.detail
+            : Array.isArray(e.detail) ? e.detail.map(d => d.msg).join('; ')
+            : res.status === 429 ? 'Too many requests — wait a moment and try again.'
+            : `Something went wrong (error ${res.status}). Please try again.`;
+    if (res.status === 401 && S.token && !opts.noAuthRedirect) sessionExpired();
+    throw new ApiError(msg, res.status);
+  }
+  return res.json();
+}
+
+let toastTimer;
+function toast(msg, type = '') {
+  const el = $('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'toast', type === 'err' ? 6000 : 3200);
+}
+
+// ─── DIALOG ACCESSIBILITY: focus in, Esc closes, Tab stays inside, focus returns ────────────────
+const OVERLAYS = { viewer: () => closeViewer(), uploadModal: () => closeUpload(), shareModal: () => closeShare(),
+                   nbModal: () => closeNb(), newPostModal: () => closeNewPost(), profileOverlay: () => closeProfile() };
+function openOverlays() { return Object.keys(OVERLAYS).map($).filter(el => el && el.classList.contains('open')); }
+function focusables(root) { return [...root.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(e => !e.disabled && e.offsetParent !== null); }
+function wireOverlays() {
+  Object.keys(OVERLAYS).forEach(id => {
+    const el = $(id); if (!el) return;
+    new MutationObserver(() => {
+      const open = el.classList.contains('open');
+      if (open && !el._wasOpen) {
+        el._ret = document.activeElement;
+        setTimeout(() => { const f = el.querySelector('[data-autofocus]') || focusables(el)[0]; f && f.focus(); }, 30);
+      } else if (!open && el._wasOpen && el._ret && document.body.contains(el._ret)) { el._ret.focus(); }
+      el._wasOpen = open;
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  document.addEventListener('keydown', e => {
+    const open = openOverlays(), top = open[open.length - 1];
+    if (e.key === 'Escape') {
+      if (top) { e.preventDefault(); OVERLAYS[top.id](); }
+      else if (document.body.classList.contains('drawer-open')) closeDrawer();
+    } else if (e.key === 'Tab' && top) {
+      const f = focusables(top); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!top.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    } else if (e.key === '/' && !top && S.view === 'study' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !$('composerInput').disabled) {
+      e.preventDefault(); $('composerInput').focus();
+    }
+  });
+}
+
+// ─── MOBILE DRAWER ─────────────────────────────────────────────────────────────────────────────────
+function openDrawer() { document.body.classList.add('drawer-open'); $('menuBtn').setAttribute('aria-expanded', 'true'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
+
+// ─── INIT ────────────────────────────────────────────────────────────────────────────────────────────
 async function init() {
-  authToken = localStorage.getItem('ss_token');
-  if (authToken) {
+  wireOverlays();
+  $('menuBtn').onclick = () => document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer();
+  $('scrim').onclick = closeDrawer;
+  wireComposer(); wireUpload(); wireDelegates();
+  loadHealth();
+  window.addEventListener('hashchange', takeResetLink);      // the emailed link clicked while the app is already open
+  if (takeResetLink()) return;
+  S.token = localStorage.getItem('ss_token');
+  if (S.token) {
     try {
-      const me = await api('/auth/me');
-      currentUser = me;
-      sessionId   = me.session_id;
-      showApp();
-      await loadSession();
+      const me = await api('/auth/me', 'GET', null, { noAuthRedirect: true });
+      S.user = currentUser = me;
+      await enterApp(me.session_id);
       return;
-    } catch(e) {
-      localStorage.removeItem('ss_token');
-      authToken = null;
+    } catch (e) {
+      if (e.status === 401) { localStorage.removeItem('ss_token'); S.token = null; }
+      else { showAuth('login'); showFormError('loginError', e.message); return; }
     }
   }
-  // Not logged in — show auth overlay
-  document.getElementById('authOverlay').style.display = 'flex';
+  showAuth('login');
 }
 
-function showApp() {
-  document.getElementById('authOverlay').style.display = 'none';
-  const u = currentUser;
-  document.getElementById('sbUser').style.display    = 'flex';
-  document.getElementById('sbAvatar').textContent    = (u.username||'?')[0].toUpperCase();
-  document.getElementById('sbUsername').textContent  = u.username;
-  document.getElementById('sbEmail').textContent     = u.email;
+// An emailed reset link looks like /app#reset=TOKEN. Take the token and remove it from the address bar right away.
+function takeResetLink() {
+  const m = location.hash.match(/^#reset=([\w-]+)/);
+  if (!m) return false;
+  resetToken = m[1];
+  history.replaceState(null, '', location.pathname + location.search);
+  showAuth('newpw');
+  return true;
+}
+async function loadHealth() {
+  try { S.health = await (await fetch(API + '/health')).json(); } catch (e) { S.health = null; }
+  renderMode();
+}
+function renderMode() {
+  const p = $('modePill'), h = S.health;
+  if (!h) { p.textContent = 'Offline'; p.className = 'mode-pill off'; p.title = "Can't reach the server"; return; }
+  const search = h.search && h.search.startsWith('hybrid') ? 'meaning + keyword search' : 'keyword search';
+  if (h.ai === 'not configured') { p.textContent = 'Search only'; p.className = 'mode-pill off'; p.title = `AI answers aren't set up on this server (${search}). Matching passages are still shown.`; }
+  else if (/fixture/i.test(h.ai)) { p.textContent = 'Test AI'; p.className = 'mode-pill fixture'; p.title = 'Deterministic test answers, not a real model'; }
+  else { p.textContent = 'AI answers on'; p.className = 'mode-pill'; p.title = `${h.model || 'AI'} · ${search}`; }
+  updateComposerState();
 }
 
-async function loadSession() {
+// ─── AUTH ────────────────────────────────────────────────────────────────────────────────────────────
+function showAuth(which, note) {
+  const o = $('authOverlay'); o.style.display = 'flex';
+  document.querySelector('.layout').inert = true;          // the app behind the sign-in box can't be tabbed into or read out
+  switchTab(which || 'login');
+  if (note) { const el = $('loginOk'); el.textContent = note; el.classList.add('show'); }
+}
+function switchTab(tab) {
+  const forms = { login: 'loginForm', signup: 'signupForm', reset: 'resetForm', newpw: 'newPwForm' };
+  Object.entries(forms).forEach(([k, id]) => $(id).style.display = k === tab ? 'flex' : 'none');
+  $('authTabs').style.display = (tab === 'login' || tab === 'signup') ? 'flex' : 'none';
+  $('tabLogin').classList.toggle('active', tab === 'login');
+  $('tabSignup').classList.toggle('active', tab === 'signup');
+  document.querySelectorAll('.auth-error,.auth-ok').forEach(e => { if (!(tab === 'login' && e.id === 'loginOk' && e.textContent)) e.classList.remove('show'); });
+  const first = $(forms[tab]).querySelector('input'); setTimeout(() => first && first.focus(), 30);
+}
+function showFormError(id, msg) { const el = $(id); el.textContent = msg; el.classList.add('show'); }
+function clearFormErrors() { document.querySelectorAll('.auth-error').forEach(e => e.classList.remove('show')); }
+
+async function signIn(d, email) {
+  localStorage.setItem('ss_token', d.token);
+  S.token = d.token; S.user = currentUser = { user_id: d.user_id, username: d.username, email };
+  await enterApp(d.session_id);
+}
+async function doLogin() {
+  const email = $('loginEmail').value.trim(), password = $('loginPassword').value, btn = $('loginBtn');
+  clearFormErrors(); $('loginOk').classList.remove('show');
+  if (!email || !password) return showFormError('loginError', 'Enter your email and password.');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try { await signIn(await api('/auth/login', 'POST', { email, password }, { noAuthRedirect: true }), email); $('loginPassword').value = ''; }
+  catch (e) { showFormError('loginError', e.message); }
+  btn.disabled = false; btn.textContent = 'Sign in';
+}
+async function doSignup() {
+  const username = $('signupName').value.trim(), email = $('signupEmail').value.trim(), password = $('signupPassword').value, btn = $('signupBtn');
+  clearFormErrors();
+  if (!username || !email || !password) return showFormError('signupError', 'Fill in your name, email and a password.');
+  if (password.length < 6) return showFormError('signupError', 'Choose a password of at least 6 characters.');
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  try { await signIn(await api('/auth/signup', 'POST', { username, email, password }, { noAuthRedirect: true }), email); $('signupPassword').value = ''; }
+  catch (e) { showFormError('signupError', e.message); }
+  btn.disabled = false; btn.textContent = 'Create account';
+}
+async function requestReset() {
+  const email = $('resetEmail').value.trim(), btn = $('resetBtn');
+  clearFormErrors(); $('resetOk').classList.remove('show');
+  if (!email) return showFormError('resetError', 'Enter the email you signed up with.');
+  btn.disabled = true; btn.textContent = 'Sending…';
   try {
-    const d = await api(`/sessions/${sessionId}`);
-    renderDocs(d.documents);
-    if (d.documents.length > 0) { enableSearch(); loadSuggestions(); updateTopbar(d.documents.length); }
-    await loadConvs();
-  } catch(e) { toast('Could not load your session', 'err'); }
+    const d = await api('/auth/reset-request', 'POST', { email }, { noAuthRedirect: true });
+    const ok = $('resetOk'); ok.textContent = d.message; ok.classList.add('show');    // the server's wording, identical for every address
+  } catch (e) { showFormError('resetError', e.message); }     // includes "isn't set up on this server yet"
+  btn.disabled = false; btn.textContent = 'Email me a reset link';
 }
-
+async function doReset() {
+  const pw = $('newPw').value, pw2 = $('newPw2').value, btn = $('newPwBtn');
+  clearFormErrors(); $('newPwAgain').style.display = 'none';
+  if (pw.length < 6) return showFormError('newPwError', 'Choose a password of at least 6 characters.');
+  if (pw !== pw2) return showFormError('newPwError', "The two passwords don't match.");
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await api('/auth/reset', 'POST', { token: resetToken, new_password: pw }, { noAuthRedirect: true });
+    resetToken = null; $('newPw').value = $('newPw2').value = '';
+    localStorage.removeItem('ss_token'); S.token = null;
+    showAuth('login', 'Password updated. Sign in with your new password.');
+  } catch (e) { showFormError('newPwError', e.message); if (e.status === 400) $('newPwAgain').style.display = 'block'; }
+  btn.disabled = false; btn.textContent = 'Set new password';
+}
+function sessionExpired() {
+  if (!S.token) return;
+  localStorage.removeItem('ss_token'); S.token = null;
+  showAuth('login'); showFormError('loginError', 'Your session ended. Please sign in again.');
+}
 async function logout() {
-  try { await api('/auth/logout', 'POST'); } catch(e) {}
+  try { await api('/auth/logout', 'POST', null, { noAuthRedirect: true }); } catch (e) {}
   localStorage.removeItem('ss_token');
   location.reload();
 }
 
-async function newSession() {
-  currentConvId = null;
-  location.reload();
+// ─── NOTEBOOKS ───────────────────────────────────────────────────────────────────────────────────────
+async function enterApp(preferredSid) {
+  $('authOverlay').style.display = 'none';
+  document.querySelector('.layout').inert = false;
+  const u = S.user;
+  $('sbUser').style.display = 'flex';
+  $('sbAvatar').textContent = (u.username || '?')[0].toUpperCase();
+  $('sbUsername').textContent = u.username; $('sbEmail').textContent = u.email || '';
+  S.notebooks = (await api('/sessions')).notebooks;
+  if (!S.notebooks.length) { const n = await api('/sessions', 'POST', { name: 'My Notebook' }); S.notebooks = [{ id: n.session_id, name: n.name }]; }
+  const saved = localStorage.getItem('ss_nb');
+  S.sid = [saved, preferredSid].find(id => id && S.notebooks.some(n => n.id === id)) || S.notebooks[0].id;
+  await loadNotebook();
 }
-
-// ─── AUTH FORMS ───────────────────────────────────────────────────────────────
-function switchTab(tab) {
-  document.getElementById('loginForm').style.display   = tab === 'login' ? 'flex' : 'none';
-  document.getElementById('signupForm').style.display  = tab === 'signup' ? 'flex' : 'none';
-  document.getElementById('resetForm').style.display   = tab === 'reset' ? 'flex' : 'none';
-  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-  document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+function renderNbSelect() {
+  const sel = $('nbSelect');
+  sel.innerHTML = S.notebooks.map(n => `<option value="${esc(n.id)}"${n.id === S.sid ? ' selected' : ''}>${esc(n.name)}</option>`).join('') + '<option value="__new">＋ New notebook…</option>';
+  sel.onchange = () => {
+    if (sel.value === '__new') { sel.value = S.sid; openNb(); }
+    else switchNotebook(sel.value);
+  };
 }
-
-async function doLogin() {
-  const email    = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const errEl    = document.getElementById('loginError');
-  const btn      = document.getElementById('loginBtn');
-  errEl.classList.remove('show');
-  if (!email || !password) { errEl.textContent = 'Please fill in all fields.'; errEl.classList.add('show'); return; }
-  btn.disabled = true; btn.textContent = 'Signing in…';
+async function switchNotebook(id) {
+  if (id === S.sid) return;
+  if (S.busy) stopGeneration();
+  S.sid = id; await loadNotebook();
+}
+async function loadNotebook() {
+  localStorage.setItem('ss_nb', S.sid);
+  S.convId = null; S.srcReg = []; resetStudyState();
+  renderNbSelect();
+  $('threadInner').innerHTML = '<div class="ai-status"><div class="dots"><span></span><span></span><span></span></div> Loading your notebook…</div>';
   try {
-    const d = await api('/auth/login', 'POST', { email, password });
-    localStorage.setItem('ss_token', d.token);
-    authToken   = d.token;
-    currentUser = { user_id: d.user_id, username: d.username, email };
-    sessionId   = d.session_id;
-    showApp();
-    await loadSession();
-  } catch(e) {
-    errEl.textContent = e.message;
-    errEl.classList.add('show');
+    const d = await api(`/sessions/${S.sid}`);
+    S.docs = d.documents; renderDocs(); updateTopbar();
+    await loadConvs();
+    const last = localStorage.getItem('ss_conv:' + S.sid);
+    if (last && S.convs.some(c => c.id === last)) await openConversation(last, true); else renderWelcome();
+    loadSuggestions();
+  } catch (e) {
+    $('threadInner').innerHTML = `<div class="empty-card"><h3>Couldn't load this notebook</h3>${esc(e.message)}<br><button class="btn-sm primary" onclick="loadNotebook()">Try again</button></div>`;
   }
-  btn.disabled = false; btn.textContent = 'Sign in';
+  if (S.view !== 'study') refreshActiveView();
 }
-
-async function doSignup() {
-  const username = document.getElementById('signupName').value.trim();
-  const email    = document.getElementById('signupEmail').value.trim();
-  const password = document.getElementById('signupPassword').value;
-  const errEl    = document.getElementById('signupError');
-  const btn      = document.getElementById('signupBtn');
-  errEl.classList.remove('show');
-  if (!username || !email || !password) { errEl.textContent = 'Please fill in all fields.'; errEl.classList.add('show'); return; }
-  btn.disabled = true; btn.textContent = 'Creating account…';
+function openNb() { $('nbName').value = ''; $('nbModal').classList.add('open'); }
+function closeNb() { $('nbModal').classList.remove('open'); }
+async function createNotebook() {
+  const name = $('nbName').value.trim() || 'My Notebook';
   try {
-    const d = await api('/auth/signup', 'POST', { username, email, password });
-    localStorage.setItem('ss_token', d.token);
-    authToken   = d.token;
-    currentUser = { user_id: d.user_id, username: d.username, email };
-    sessionId   = d.session_id;
-    showApp();
-    await loadSession();
-  } catch(e) {
-    errEl.textContent = e.message;
-    errEl.classList.add('show');
-  }
-  btn.disabled = false; btn.textContent = 'Create account';
+    const n = await api('/sessions', 'POST', { name });
+    S.notebooks.unshift({ id: n.session_id, name: n.name }); closeNb();
+    S.sid = n.session_id; await loadNotebook(); toast(`Created “${n.name}”`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+function updateTopbar() {
+  const n = S.docs.length;
+  $('tbSub').textContent = n ? `${n} document${n !== 1 ? 's' : ''} · ${S.docs.reduce((a, d) => a + (d.chunks || 0), 0)} searchable passages` : 'Add your notes to begin';
+  $('docHeading').textContent = n ? `Documents (${n})` : 'Documents';
+  updateComposerState();
 }
 
-// ─── API ──────────────────────────────────────────────────────────────────────
-async function api(path, method='GET', body=null) {
-  const opts = { method, headers: {} };
-  if (authToken) opts.headers['Authorization'] = `Bearer ${authToken}`;
-  if (body && !(body instanceof FormData)) {
-    opts.headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
-  } else if (body) { opts.body = body; }
-  const res = await fetch(API + path, opts);
-  if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e.detail || `HTTP ${res.status}`); }
-  return res.json();
+// ─── VIEWS ───────────────────────────────────────────────────────────────────────────────────────────
+const VIEWS = { study: ['studyView', 'navStudy', 'Study'], community: ['communityView', 'navCommunity', 'Community'], flashcards: ['flashcardsView', 'navFlashcards', 'Cards'],
+                quiz: ['quizView', 'navQuiz', 'Quiz'], progress: ['progressView', 'navProgress', 'Progress'] };
+function switchView(view) {
+  S.view = view;
+  Object.entries(VIEWS).forEach(([v, [elId, navId]]) => {
+    const el = $(elId), nav = $(navId), on = v === view;
+    el.classList.toggle('active', on); el.style.display = on ? 'flex' : 'none';
+    nav.classList.toggle('active', on); on ? nav.setAttribute('aria-current', 'page') : nav.removeAttribute('aria-current');
+  });
+  $('mBarView').textContent = VIEWS[view][2];
+  closeDrawer(); refreshActiveView();
+}
+function refreshActiveView() {
+  if (S.view === 'community') { if (!commClasses.length) loadClasses(); loadPosts(); }
+  if (S.view === 'progress') loadProgress();
+  if (S.view === 'quiz') renderQuizHome();
+  if (S.view === 'flashcards') renderFcHome();
 }
 
-// ─── UPLOAD ───────────────────────────────────────────────────────────────────
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('fileInput');
-
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
-dropZone.addEventListener('drop', async e => { e.preventDefault(); dropZone.classList.remove('drag-over'); await handleFiles([...e.dataTransfer.files]); });
-fileInput.addEventListener('change', async () => { await handleFiles([...fileInput.files]); fileInput.value=''; });
-
-async function handleFiles(files) { for (const f of files) await uploadFile(f); }
-
-async function uploadFile(file) {
-  const prog = document.getElementById('progWrap');
-  const fill = document.getElementById('progFill');
-  const lbl  = document.getElementById('progLabel');
-  prog.classList.remove('hidden'); fill.style.width='20%'; lbl.textContent=`Uploading ${file.name}…`;
-  try {
-    const fd = new FormData(); fd.append('file', file);
-    fill.style.width='55%'; lbl.textContent='Parsing content…';
-    const d = await api(`/sessions/${sessionId}/documents`, 'POST', fd);
-    fill.style.width='100%'; lbl.textContent=`Done — ${d.chunks} sections indexed`;
-    setTimeout(() => prog.classList.add('hidden'), 1000);
-    toast(`Indexed ${d.chunks} sections from ${file.name}`, 'ok');
-    await refreshSession();
-    enableSearch(); loadSuggestions();
-    document.getElementById('welcome')?.remove();
-  } catch(e) { prog.classList.add('hidden'); toast('Upload failed: '+e.message,'err'); }
-}
-
-async function submitPaste() {
-  const text = document.getElementById('pasteText').value.trim();
-  const name = document.getElementById('pasteName').value.trim() || 'Pasted notes';
-  if (!text) { toast('Add some text first','err'); return; }
-  closeUpload();
-  const blob = new Blob([text],{type:'text/plain'});
-  await uploadFile(new File([blob], name+'.txt',{type:'text/plain'}));
-  document.getElementById('pasteText').value='';
-  document.getElementById('pasteName').value='';
-}
-
-async function refreshSession() {
-  const d = await api(`/sessions/${sessionId}`);
-  renderDocs(d.documents);
-  updateTopbar(d.documents.length);
-}
-
-function renderDocs(docs) {
-  const el = document.getElementById('docList');
-  if (!docs.length) { el.innerHTML='<div style="font-size:11px;color:var(--text3);padding:3px 0">No documents yet</div>'; return; }
-  el.innerHTML = docs.map(d=>`
+// ─── DOCUMENTS + UPLOAD ──────────────────────────────────────────────────────────────────────────────
+function renderDocs() {
+  const el = $('docList');
+  if (!S.docs.length) { el.innerHTML = '<div class="sb-empty">No documents yet.<br><button class="sb-link" onclick="openUpload()">Add your notes</button></div>'; return; }
+  el.innerHTML = S.docs.map(d => `
     <div class="doc-row">
-      <span class="dtype ${d.file_type}">${d.file_type.toUpperCase()}</span>
-      <span class="dname" title="${esc(d.filename)}">${esc(d.filename)}</span>
-      <button class="ddel" onclick="deleteDoc('${d.id}')">×</button>
+      <button class="doc-open" data-act="open-doc" data-id="${esc(d.id)}" title="Read ${esc(d.filename)}">
+        <span class="dtype ${esc(d.file_type)}">${esc((d.file_type || '').toUpperCase())}</span>
+        <span class="dname">${esc(d.filename)}</span>
+      </button>
+      <button class="ddel" data-act="del-doc" data-id="${esc(d.id)}" aria-label="Remove ${esc(d.filename)}" title="Remove">×</button>
     </div>`).join('');
 }
+async function refreshDocs() {
+  const d = await api(`/sessions/${S.sid}`);
+  S.docs = d.documents; renderDocs(); updateTopbar();
+  if (!S.convId && !$('threadInner').querySelector('.turn-user')) renderWelcome();
+  loadSuggestions();
+}
+async function deleteDoc(id) {
+  const doc = S.docs.find(d => d.id === id); if (!doc) return;
+  if (!confirm(`Remove “${doc.filename}” from this notebook?\n\nConversations you already saved keep the passages they quoted.`)) return;
+  try { await api(`/sessions/${S.sid}/documents/${id}`, 'DELETE'); toast('Removed', 'ok'); await refreshDocs(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+function openUpload() { closeDrawer(); $('uploadModal').classList.add('open'); }
+function closeUpload() { $('uploadModal').classList.remove('open'); }
 
-async function deleteDoc(docId) {
-  await api(`/sessions/${sessionId}/documents/${docId}`,'DELETE');
-  toast('Removed','ok');
-  const d = await api(`/sessions/${sessionId}`);
-  renderDocs(d.documents);
-  updateTopbar(d.documents.length);
-  if (!d.documents.length) disableSearch();
+const ALLOWED_EXT = ['pptx', 'pdf', 'txt', 'docx', 'md'], MAX_MB = 50;
+function wireUpload() {
+  const dz = $('dropZone'), fi = $('fileInput');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', async e => { e.preventDefault(); dz.classList.remove('drag-over'); await handleFiles([...e.dataTransfer.files]); });
+  fi.addEventListener('change', async () => { const f = [...fi.files]; fi.value = ''; await handleFiles(f); });
+}
+async function handleFiles(files) { for (const f of files) await uploadFile(f); }
+
+function addUplRow(name) {
+  const row = document.createElement('div');
+  row.className = 'upl-row work';
+  row.innerHTML = '<div class="upl-ic">…</div><div style="flex:1;min-width:0"><div class="upl-name"></div><div class="upl-msg">Uploading…</div><div class="upl-bar"><i></i></div></div>';
+  row.querySelector('.upl-name').textContent = name;
+  $('uplList').prepend(row);
+  const set = (cls, ic, html, bar) => { row.className = 'upl-row ' + cls; row.querySelector('.upl-ic').textContent = ic; row.querySelector('.upl-msg').innerHTML = html; if (!bar) row.querySelector('.upl-bar').remove(); };
+  return {
+    progress: p => { const b = row.querySelector('.upl-bar i'); if (b) b.style.width = Math.round(p) + '%'; },
+    msg: t => { row.querySelector('.upl-msg').textContent = t; },
+    ok: html => set('ok', '✓', html), fail: t => set('err', '!', esc(t)),
+  };
+}
+function uploadFile(file) {
+  const sid = S.sid, row = addUplRow(file.name);
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!ALLOWED_EXT.includes(ext) || !file.name.includes('.')) { row.fail(`“.${ext}” files aren't supported. Use PPTX, PDF, DOCX, TXT or MD.`); return Promise.resolve(false); }
+  if (!file.size) { row.fail('This file is empty.'); return Promise.resolve(false); }
+  if (file.size > MAX_MB * 1048576) { row.fail(`Too large (${(file.size / 1048576).toFixed(1)} MB). The limit is ${MAX_MB} MB — try splitting it.`); return Promise.resolve(false); }
+  return new Promise(resolve => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API}/sessions/${sid}/documents`);
+    if (S.token) xhr.setRequestHeader('Authorization', `Bearer ${S.token}`);
+    xhr.upload.onprogress = e => { if (e.lengthComputable) row.progress(e.loaded / e.total * 100); };
+    xhr.upload.onload = () => row.msg('Reading the file and building the search index…');
+    xhr.onerror = xhr.ontimeout = () => { row.fail('Network error — nothing was added. Try again.'); resolve(false); };
+    xhr.onload = async () => {
+      let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status === 401) { sessionExpired(); row.fail('Your session ended. Sign in again.'); return resolve(false); }
+      if (xhr.status < 200 || xhr.status >= 300) {
+        const detail = typeof d.detail === 'string' ? d.detail : xhr.status === 413 ? 'File too large.' : `The upload failed (error ${xhr.status}). Nothing was added.`;
+        row.fail(detail); return resolve(false);
+      }
+      const warn = (d.warnings || []).map(w => `<div class="upl-warn">⚠ ${esc(w)}</div>`).join('');
+      if (d.duplicate) row.ok(`Already in this notebook as “${esc(d.filename)}” — nothing was added.${warn}`);
+      else row.ok(`Searchable · ${d.chunks} passage${d.chunks !== 1 ? 's' : ''} from ${d.units} ${ext === 'pptx' ? 'slide' : ext === 'pdf' ? 'page' : 'section'}${d.units !== 1 ? 's' : ''}${warn}`);
+      if (sid === S.sid) { try { await refreshDocs(); } catch (e) {} }
+      resolve(true);
+    };
+    const fd = new FormData(); fd.append('file', file);
+    xhr.send(fd);
+  });
+}
+async function submitPaste() {
+  const text = $('pasteText').value.trim();
+  if (!text) { toast('Paste some text first', 'err'); return; }
+  const name = ($('pasteName').value.trim().replace(/[\\/:*?"<>|]+/g, ' ') || 'Pasted notes').slice(0, 80);
+  const ok = await uploadFile(new File([new Blob([text], { type: 'text/plain' })], name + '.txt', { type: 'text/plain' }));
+  if (ok) { $('pasteText').value = ''; $('pasteName').value = ''; }
+}
+const SAMPLE_NOTES = `Photosynthesis
+Photosynthesis is the process by which green plants convert sunlight into chemical energy stored in glucose. It takes place in the chloroplasts. The light-dependent reactions occur in the thylakoid membranes and produce ATP and NADPH. The Calvin cycle then uses carbon dioxide, ATP and NADPH to build glucose. Chlorophyll is the main pigment that absorbs light.
+
+Cellular respiration
+Cellular respiration releases energy from glucose. Glycolysis happens in the cytoplasm and splits glucose into two pyruvate molecules. The Krebs cycle takes place in the mitochondrial matrix. Most ATP is made by the electron transport chain on the inner mitochondrial membrane, where oxygen is the final electron acceptor.
+
+Cell membrane
+The cell membrane is a phospholipid bilayer with embedded proteins. It is selectively permeable. Osmosis is the diffusion of water across a membrane toward the side with the higher solute concentration.`;
+async function addSampleNotes() {
+  openUpload();
+  await uploadFile(new File([new Blob([SAMPLE_NOTES], { type: 'text/plain' })], 'Sample biology notes.txt', { type: 'text/plain' }));
 }
 
-function updateTopbar(n) {
-  document.getElementById('tbTitle').textContent = 'StudySearch';
-  document.getElementById('tbSub').textContent = `${n} document${n!==1?'s':''} loaded`;
+
+// ─── COMPOSER ────────────────────────────────────────────────────────────────────────────────────────
+function wireComposer() {
+  const ta = $('composerInput');
+  ta.addEventListener('input', autosize);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
+  });
+}
+function autosize() { const ta = $('composerInput'); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; }
+function updateComposerState() {
+  const has = S.docs.length > 0, ta = $('composerInput');
+  ta.disabled = !has;
+  $('askBtn').disabled = !has;
+  $('searchOnlyBtn').disabled = !has || S.busy;
+  ta.placeholder = !has ? 'Add notes first, then ask a question…' : S.convId ? 'Ask a follow-up…' : 'Ask a question about your notes…';
+  const noAI = S.health && S.health.ai === 'not configured';
+  $('composerHint').textContent = !has ? 'Upload at least one document to start asking.'
+    : noAI ? "AI answers aren't set up on this server, so you'll see the matching passages from your notes instead."
+    : "Answers cite the exact passage in your notes. If the notes don't say, it will tell you.";
+  const btn = $('askBtn');
+  btn.textContent = S.busy ? 'Stop' : 'Ask'; btn.classList.toggle('stop', S.busy);
+}
+function scrollThread(force) {
+  const t = $('thread');
+  if (force || t.scrollHeight - t.scrollTop - t.clientHeight < 160) t.scrollTop = t.scrollHeight;
 }
 
-// ─── SEARCH + AUTO-ANSWER ─────────────────────────────────────────────────────
-function handleKey(e) { if (e.key==='Enter') runSearch(); }
-
-async function runSearch() {
-  const q = document.getElementById('queryInput').value.trim();
-  if (!q) return;
-  currentQuery  = q;
-  currentConvId = null;
-  document.getElementById('searchBtn').disabled = true;
-
-  const area = document.getElementById('resultsArea');
-  area.innerHTML = '<div class="thinking"><div class="dots"><span></span><span></span><span></span></div>Finding relevant content…</div>';
-
-  try {
-    const searchData = await api(`/sessions/${sessionId}/search`, 'POST', { query: q });
-    const results = searchData.results;
-
-    if (!results.length) {
-      area.innerHTML = `<div class="no-results">Nothing found for "<strong>${esc(q)}</strong>"<br><br>Try different keywords or check your uploaded content.</div>`;
-      document.getElementById('searchBtn').disabled = false;
-      return;
-    }
-
-    currentChunkIds = results.slice(0, 5).map(r => r.id);
-
-    // Build answer panel with empty text for streaming
-    area.innerHTML = '';
-    const panel = document.createElement('div');
-    panel.className = 'ai-answer-panel';
-    panel.innerHTML = `
-      <div class="aap-head"><span class="aap-badge">✦ AI Answer</span><span class="aap-model">Claude Sonnet · streaming</span></div>
-      <div class="aap-body">
-        <div class="aap-text" id="answerText"><span class="dots" style="display:inline-flex"><span></span><span></span><span></span></span></div>
-        <div class="aap-follow">
-          <input type="text" id="followInput" placeholder="Ask a follow-up question…" onkeydown="if(event.key==='Enter')sendFollowUp()"/>
-          <button class="aap-follow-btn" id="followBtn" onclick="sendFollowUp()">Ask</button>
+// ─── THREAD RENDERING ────────────────────────────────────────────────────────────────────────────────
+function renderWelcome() {
+  showSugs(true);
+  const inner = $('threadInner'), n = S.docs.length;
+  if (!n) {
+    inner.innerHTML = `
+      <div class="welcome">
+        <div class="welcome-icon"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 3L4 8v10l9 5 9-5V8L13 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 8l9 5m0 0l9-5m-9 5v10" stroke="currentColor" stroke-width="1.4"/></svg></div>
+        <h2>Ask your notes anything</h2>
+        <p>Upload your slides, PDFs or notes. Ask a question and get an answer that points to the exact passage it came from — or a plain “that's not in your notes.”</p>
+        <div class="welcome-chips">
+          <div class="wchip"><span class="wchip-n">1</span>Upload your material</div>
+          <div class="wchip"><span class="wchip-n">2</span>Ask a question</div>
+          <div class="wchip"><span class="wchip-n">3</span>Click a citation to check it</div>
         </div>
+        <button class="btn-big" onclick="openUpload()">Upload your notes</button>
+        <div class="sub-actions">No notes handy? <button class="sb-link" onclick="addSampleNotes()">Try it with sample biology notes</button></div>
       </div>`;
-    area.appendChild(panel);
+  } else {
+    inner.innerHTML = `
+      <div class="welcome">
+        <div class="welcome-icon"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M16.5 16.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h2>What do you want to know?</h2>
+        <p>Ask about anything in your ${n} document${n !== 1 ? 's' : ''}. Every answer links to the passage that supports it, and the app says so when your notes don't cover the question.</p>
+      </div>`;
+  }
+}
+function userBubble(text) {
+  const b = document.createElement('div'); b.className = 'turn-user'; b.textContent = text; return b;
+}
+function showSugs(on) { const b = $('sugsBar'); b.classList.toggle('hidden', !on || !b.children.length); }
+function addTurn(q, extra) {
+  showSugs(false);
+  const inner = $('threadInner');
+  if (!inner.querySelector('.turn-user, .turn-ai')) inner.innerHTML = '';
+  inner.appendChild(userBubble(q));
+  const wrap = document.createElement('div'); wrap.className = 'turn-ai';
+  const card = document.createElement('div'); wrap.appendChild(card);
+  inner.appendChild(wrap); scrollThread(true);
+  return card;
+}
+function statusHTML(msg) { return `<div class="ai-status"><div class="dots"><span></span><span></span><span></span></div><span>${esc(msg)}</span></div>`; }
 
-    // Stream the AI response
-    try {
-      const textEl = document.getElementById('answerText');
-      const body = JSON.stringify({ query: q, chunk_ids: currentChunkIds, conversation_id: null });
-      const headers = { 'Content-Type': 'application/json' };
-      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+function headOf(h, text) { return h && !norm(text).toLowerCase().startsWith(norm(h).toLowerCase()) ? h : ''; }
+function reg(src) { S.srcReg.push(src); return S.srcReg.length - 1; }
+function refMap(list) { const m = {}; (list || []).forEach(s => { if (s.ref) m[s.ref] = s; }); return m; }
+function answerHTML(text, byRef) {
+  let h = esc(text).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  return h.replace(/\[(S\d+(?:\s*[,;]\s*S\d+)*)\]/g, (m, grp) => grp.split(/\s*[,;]\s*/).map(r => {
+    const s = byRef[r];
+    return s ? `<button type="button" class="chip" data-act="open-src" data-i="${reg(s)}" aria-label="Source ${r}: ${esc(s.doc_name)}, ${esc(s.location || '')}. Open passage" title="${esc(s.doc_name)} · ${esc(s.location || '')}">${r}</button>` : '';
+  }).join(''));
+}
+function srcItem(s, cited) {
+  const i = reg(s);
+  const meta = `${esc(s.doc_name || 'Document')}${s.location ? `<span>${esc(s.location)}</span>` : ''}`;
+  const snip = s.text ? `<div class="snip">${esc((headOf(s.heading, s.text) ? headOf(s.heading, s.text) + ' — ' : '') + s.text)}</div>` : '<div class="snip">Saved with an older version of the app — search again to see the exact passage.</div>';
+  return `<button type="button" class="src-item${cited ? '' : ' cand'}" data-act="open-src" data-i="${i}">
+      ${s.ref ? `<span class="ref">${esc(s.ref)}</span>` : ''}<span style="min-width:0"><div class="meta">${meta}</div>${snip}</span></button>`;
+}
+// One assistant message — the same renderer is used for live answers and for reopened conversations.
+function renderAssistant(card, m) {
+  const cited = m.cited || [], cands = m.candidates || [];
+  const declined = m.answerable === false;
+  const byRef = refMap(cited.concat(cands));
+  const legacy = cands.length && cands.every(c => c.legacy);
+  let h = `<div class="ai-card${declined ? ' declined' : ''}">
+    <div class="ai-head"><span class="aap-badge">${declined ? 'Not in your notes' : '✦ From your notes'}</span><span>${declined ? "I couldn't find this" : cited.length ? `${cited.length} source${cited.length !== 1 ? 's' : ''} cited` : legacy ? 'Saved answer' : 'Answer'}</span></div>
+    <div class="ai-body">${answerHTML(m.content || '', byRef)}</div>`;
+  if (!declined && !cited.length && !legacy) h += `<div class="src-block"><div class="notice"><span class="nb"><strong>No passage is cited for this answer.</strong> Treat it with care and check it against your notes below.</span></div></div>`;
+  if (cited.length) h += `<div class="src-block"><div class="src-title">Cited from your notes — click to read the passage</div>${cited.map(s => srcItem(s, true)).join('')}</div>`;
+  if (cands.length) {
+    const label = declined ? `Closest passages (they don't answer the question) · ${cands.length}` : legacy ? `Sources recorded with this answer · ${cands.length}` : `Also looked at, not cited · ${cands.length}`;
+    h += `<details class="cands"><summary>${esc(label)}</summary>${cands.map(s => srcItem(s, false)).join('')}</details>`;
+  }
+  card.innerHTML = h + '</div>';
+}
+function renderFallback(card, d) {
+  const cands = d.candidates || [];
+  card.innerHTML = `<div class="ai-card"><div class="ai-head"><span class="aap-badge" style="background:var(--text3)">Search results</span><span>${cands.length} matching passage${cands.length !== 1 ? 's' : ''}</span></div>
+    <div class="src-block" style="padding-top:14px">
+      <div class="notice info" style="margin-bottom:12px"><span class="nb">${esc(d.notice || "AI answers aren't available right now, so here are the passages in your notes that best match your question.")}</span></div>
+      ${cands.length ? cands.map(s => srcItem(s, false)).join('') : '<div class="empty-card" style="padding:1rem">Nothing in your notes matches. Try different words.</div>'}
+    </div></div>`;
+}
+function renderAskError(card, t, ev) {
+  const cands = ev.candidates || [];
+  card.innerHTML = `<div class="ai-card errored"><div class="ai-head"><span class="aap-badge">Couldn't answer</span><span>Nothing was saved</span></div>
+    <div class="src-block" style="padding-top:14px"><div class="notice err"><span class="nb">${esc(ev.message)}</span>
+      ${ev.retryable !== false ? '<button type="button" data-act="retry-ask">Try again</button>' : ''}</div></div>
+    ${cands.length ? `<details class="cands" style="padding-top:12px"><summary>Passages that matched your question · ${cands.length}</summary>${cands.map(s => srcItem(s, false)).join('')}</details>` : ''}</div>`;
+  card._retry = t;
+}
 
-      const resp = await fetch(API + `/sessions/${sessionId}/explain-stream`, { method: 'POST', headers, body });
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let fullAnswer = '';
-      let buffer = '';
-      textEl.innerHTML = '';
+// ─── ASK (streaming) ─────────────────────────────────────────────────────────────────────────────────
+function setBusy(b) { S.busy = b; updateComposerState(); }
+function stopGeneration() { if (S.abort) { S.abort.reason_ = 'user'; S.abort.abort(); } }
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const d = JSON.parse(line.slice(6));
-            if (d.token) { fullAnswer += d.token; textEl.textContent = fullAnswer; }
-            if (d.done) { currentConvId = d.conversation_id; }
-          } catch(e) {}
-        }
-      }
-      if (!fullAnswer) textEl.textContent = '(No answer generated)';
-      await loadConvs();
-      // Log search activity
-      api(`/sessions/${sessionId}/progress`, 'POST', { activity_type: 'search', topic: q }).catch(()=>{});
-    } catch(aiErr) {
-      // Fallback to non-streaming
-      try {
-        const aiData = await api(`/sessions/${sessionId}/explain`, 'POST', { query: q, chunk_ids: currentChunkIds, conversation_id: null });
-        currentConvId = aiData.conversation_id;
-        document.getElementById('answerText').textContent = aiData.answer;
-        await loadConvs();
-      } catch(e2) {
-        area.innerHTML = '';
-        renderFallbackResults(results, q);
+async function ask() {
+  if (S.busy) { stopGeneration(); return; }
+  const ta = $('composerInput'), q = ta.value.trim();
+  if (!q || ta.disabled) return;
+  if (S.view !== 'study') switchView('study');
+  ta.value = ''; autosize();
+  const card = addTurn(q);
+  await runAsk({ q, reqId: uid(), convId: S.convId, sid: S.sid, card });
+}
+function parseSSE(block) {
+  const data = block.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).replace(/^ /, '')).join('\n');
+  if (!data) return null;
+  try { return JSON.parse(data); } catch (e) { return null; }
+}
+async function runAsk(t) {
+  const card = t.card, ctrl = new AbortController();
+  S.abort = ctrl; setBusy(true);
+  card.innerHTML = statusHTML('Searching your notes…');
+  let text = '', cands = [], done = null, errEv = null, watchdog;
+  const arm = () => { clearTimeout(watchdog); watchdog = setTimeout(() => { ctrl.reason_ = 'timeout'; ctrl.abort(); }, 60000); };
+  const paint = () => {
+    const byRef = refMap(cands);
+    card.innerHTML = `<div class="ai-card"><div class="ai-head"><span class="aap-badge">✦ From your notes</span><span>writing…</span></div>
+      <div class="ai-body">${answerHTML(text, byRef)}<span class="cursor"></span></div></div>`;
+    scrollThread();
+  };
+  try {
+    arm();
+    const headers = { 'Content-Type': 'application/json' };
+    if (S.token) headers['Authorization'] = `Bearer ${S.token}`;
+    const res = await fetch(`${API}/sessions/${t.sid}/ask-stream`, { method: 'POST', headers, signal: ctrl.signal,
+      body: JSON.stringify({ question: t.q, conversation_id: t.convId, request_id: t.reqId }) });
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      if (res.status === 401) sessionExpired();
+      throw new ApiError(typeof e.detail === 'string' ? e.detail : res.status === 429 ? 'Too many questions in a short time — wait a moment and try again.' : `The server returned an error (${res.status}).`, res.status);
+    }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done: end, value } = await reader.read();
+      if (end) break;
+      arm(); buf += dec.decode(value, { stream: true });
+      let m;
+      while ((m = buf.match(/\r?\n\r?\n/))) {
+        const block = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length);
+        const ev = parseSSE(block); if (!ev) continue;
+        if (ev.type === 'evidence') { cands = ev.candidates || []; card.innerHTML = statusHTML(cands.length ? `Found ${cands.length} relevant passage${cands.length !== 1 ? 's' : ''} — writing an answer…` : 'Checking your notes…'); }
+        else if (ev.type === 'token') { text += ev.text; paint(); }
+        else if (ev.type === 'error') errEv = ev;
+        else if (ev.type === 'done') done = ev;
       }
     }
-
-    // Add sources below
-    const srcSection = document.createElement('div');
-    srcSection.className = 'sources-section';
-    const maxScore = results[0].score;
-    const threshold = maxScore * 0.5;
-    const relevant = results.filter(r => r.score >= threshold);
-    const weak = results.filter(r => r.score < threshold);
-    const makeCard = (r, isWeak) => `<div class="src-card${isWeak?' src-weak':''}"><div class="src-head"><span class="src-slide">Slide ${r.slide_num}</span><span class="src-name">${esc(r.doc_name)}</span></div><div class="src-body">${r.highlighted}</div></div>`;
-    let weakHTML = weak.length ? `<button class="weak-toggle" onclick="toggleWeak(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>${weak.length} less relevant</button><div id="weakGrid" style="display:none;flex-direction:column;gap:8px;margin-top:4px">${weak.map(r=>makeCard(r,true)).join('')}</div>` : '';
-    srcSection.innerHTML = `<button class="sources-toggle" onclick="toggleSources(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>${relevant.length} source${relevant.length!==1?'s':''}</button><div class="sources-grid" id="sourcesGrid" style="display:none">${relevant.map(r=>makeCard(r,false)).join('')}${weakHTML}</div>`;
-    area.appendChild(srcSection);
-
-  } catch(e) {
-    area.innerHTML = `<div class="no-results">Error: ${esc(e.message)}</div>`;
+    clearTimeout(watchdog);
+    if (errEv) renderAskError(card, t, errEv);
+    else if (!done) renderAskError(card, t, { message: 'The connection dropped before the answer finished. Nothing was saved — try again.', retryable: true, candidates: cands });
+    else if (done.ai_available === false) renderFallback(card, done);
+    else {
+      S.convId = done.conversation_id; localStorage.setItem('ss_conv:' + t.sid, S.convId);
+      renderAssistant(card, { content: done.answer, cited: done.cited, candidates: done.candidates, answerable: done.answerable });
+      loadConvs();
+    }
+  } catch (e) {
+    clearTimeout(watchdog);
+    const why = ctrl.reason_;
+    if (why === 'user') card.innerHTML = `<div class="ai-card"><div class="src-block" style="padding-top:14px"><div class="notice info"><span class="nb">Stopped. Nothing was saved for this question.</span><button type="button" data-act="retry-ask">Ask again</button></div></div></div>`, card._retry = t;
+    else if (why === 'timeout') renderAskError(card, t, { message: "The answer took too long (no response for 60 seconds). Nothing was saved — try again.", retryable: true, candidates: cands });
+    else if (e.name === 'AbortError') card.innerHTML = '';
+    else renderAskError(card, t, { message: e.message || 'Something went wrong.', retryable: e.status !== 401, candidates: cands });
   }
-  document.getElementById('searchBtn').disabled = false;
+  S.abort = null; setBusy(false);
+  if (done && done.ai_available !== false && S.view === 'study') $('composerInput').focus();
+  scrollThread();
 }
 
-function renderAnswer(answer, sources) {
-  const area = document.getElementById('resultsArea');
-  area.innerHTML = '';
-
-  // ── AI answer panel ──
-  const panel = document.createElement('div');
-  panel.className = 'ai-answer-panel';
-  panel.id = 'answerPanel';
-
-  panel.innerHTML = `
-    <div class="aap-head">
-      <span class="aap-badge">✦ AI Answer</span>
-      <span class="aap-model">Claude Sonnet · from your documents</span>
-    </div>
-    <div class="aap-body">
-      <div class="aap-text" id="answerText">${esc(answer)}</div>
-      <div class="aap-follow">
-        <input type="text" id="followInput" placeholder="Ask a follow-up question…" onkeydown="if(event.key==='Enter')sendFollowUp()"/>
-        <button class="aap-follow-btn" id="followBtn" onclick="sendFollowUp()">Ask ↗</button>
-      </div>
-    </div>`;
-  area.appendChild(panel);
-
-  // ── Split sources into relevant vs weak ──
-  const maxScore = sources.length ? sources[0].score : 1;
-  const threshold = maxScore * 0.5; // top half considered relevant
-  const relevant = sources.filter(r => r.score >= threshold);
-  const weak     = sources.filter(r => r.score < threshold);
-
-  const makeCard = (r, isWeak) => `
-    <div class="src-card${isWeak ? ' src-weak' : ''}">
-      <div class="src-head">
-        <span class="src-slide">Slide ${r.slide_num}</span>
-        <span class="src-name">${esc(r.doc_name)}</span>
-      </div>
-      <div class="src-body">${r.highlighted}</div>
-    </div>`;
-
-  // ── Sources section ──
-  const srcSection = document.createElement('div');
-  srcSection.className = 'sources-section';
-
-  let weakHTML = '';
-  if (weak.length) {
-    weakHTML = `
-      <button class="weak-toggle" onclick="toggleWeak(this)">
-        <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-        ${weak.length} less relevant slide${weak.length!==1?'s':''}
-      </button>
-      <div id="weakGrid" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
-        ${weak.map(r => makeCard(r, true)).join('')}
-      </div>`;
-  }
-
-  srcSection.innerHTML = `
-    <button class="sources-toggle" onclick="toggleSources(this)">
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-      ${relevant.length} relevant source${relevant.length!==1?'s':''}
-    </button>
-    <div class="sources-grid" id="sourcesGrid" style="display:none">
-      ${relevant.map(r => makeCard(r, false)).join('')}
-      ${weakHTML}
-    </div>`;
-  area.appendChild(srcSection);
-}
-
-function toggleWeak(btn) {
-  const grid = document.getElementById('weakGrid');
-  const open = grid.style.display === 'none';
-  grid.style.display = open ? 'flex' : 'none';
-  btn.querySelector('svg').style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
-}
-
-function toggleSources(btn) {
-  const grid = document.getElementById('sourcesGrid');
-  const open = grid.style.display === 'none';
-  grid.style.display = open ? 'flex' : 'none';
-  grid.style.flexDirection = 'column';
-  btn.querySelector('svg').style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
-}
-
-async function sendFollowUp() {
-  const input = document.getElementById('followInput');
-  const q = input.value.trim();
-  if (!q) return;
-  const btn = document.getElementById('followBtn');
-  btn.disabled = true;
-  input.value = '';
-
-  const textEl = document.getElementById('answerText');
-  textEl.innerHTML += `\n\n<span style="color:var(--text3);font-size:11px;font-family:var(--mono)">You: ${esc(q)}</span>\n`;
-
+// Search without an AI answer (also what you get when AI isn't configured)
+async function searchOnly() {
+  const ta = $('composerInput'), q = ta.value.trim();
+  if (!q || S.busy) return;
+  ta.value = ''; autosize();
+  const card = addTurn('🔎 ' + q);
+  card.innerHTML = statusHTML('Searching your notes…');
   try {
-    const d = await api(`/sessions/${sessionId}/explain`, 'POST', {
-      query: q,
-      chunk_ids: currentChunkIds,
-      conversation_id: currentConvId
+    const d = await api(`/sessions/${S.sid}/search`, 'POST', { query: q });
+    const r = d.results || [];
+    const items = r.map(x => { const s = { chunk_id: x.id, doc_id: x.doc_id, doc_name: x.doc_name, location: x.location, heading: x.heading, text: x.text };
+      return srcItem(s, false).replace(/<div class="snip">[\s\S]*?<\/div>/, `<div class="snip">${x.highlighted}</div>`); }).join('');
+    card.innerHTML = `<div class="ai-card"><div class="ai-head"><span class="aap-badge" style="background:var(--text3)">Search results</span><span>${r.length} passage${r.length !== 1 ? 's' : ''} · not saved to history</span></div>
+      <div class="src-block" style="padding-top:14px">
+      ${!r.length ? '<div class="empty-card" style="padding:1rem">Nothing in your notes matches. Try different words.</div>'
+        : (d.sufficient === false ? '<div class="notice" style="margin-bottom:12px"><span class="nb">These are the closest matches, but none looks like a direct answer.</span></div>' : '') + items}
+      </div></div>`;
+  } catch (e) { card.innerHTML = `<div class="ai-card errored"><div class="src-block" style="padding-top:14px"><div class="notice err"><span class="nb">${esc(e.message)}</span></div></div></div>`; }
+  scrollThread(true);
+}
+
+// ─── CONVERSATIONS (history that reopens) ────────────────────────────────────────────────────────────
+async function loadConvs() {
+  try { S.convs = await api(`/sessions/${S.sid}/conversations`); } catch (e) { S.convs = []; }
+  renderConvs();
+}
+function renderConvs() {
+  const el = $('convList');
+  if (!S.convs.length) { el.innerHTML = '<div class="sb-empty">Your questions are saved here, and you can reopen them any time.</div>'; return; }
+  el.innerHTML = S.convs.map(c => `<div class="conv-row">
+      <button class="conv-item${c.id === S.convId ? ' active' : ''}" data-act="open-conv" data-id="${esc(c.id)}" title="${esc(c.title || 'Untitled')} · ${esc(shortTime(c.created_at))}"${c.id === S.convId ? ' aria-current="true"' : ''}>${esc((c.title || 'Untitled').slice(0, 60))}</button>
+      <button class="conv-del" data-act="del-conv" data-id="${esc(c.id)}" aria-label="Delete conversation ${esc((c.title || 'Untitled').slice(0, 40))}" title="Delete">×</button></div>`).join('');
+}
+async function openConversation(id, silent) {
+  if (S.busy) stopGeneration();
+  try {
+    const d = await api(`/sessions/${S.sid}/conversations/${id}`);
+    S.convId = id; localStorage.setItem('ss_conv:' + S.sid, id); showSugs(false);
+    const inner = $('threadInner'); inner.innerHTML = '';
+    d.messages.forEach(m => {
+      if (m.role === 'user') inner.appendChild(userBubble(m.content));
+      else { const w = document.createElement('div'); w.className = 'turn-ai'; const c = document.createElement('div'); w.appendChild(c); inner.appendChild(w);
+             renderAssistant(c, { content: m.content, cited: m.sources.cited, candidates: m.sources.candidates, answerable: m.sources.answerable }); }
     });
-    currentConvId = d.conversation_id;
-    textEl.innerHTML += `<span style="color:var(--accent-text);font-size:11px;font-family:var(--mono)">AI: </span>${esc(d.answer)}`;
-    await loadConvs();
-  } catch(e) { toast('Error: ' + e.message, 'err'); }
-
-  btn.disabled = false;
-  input.focus();
+    renderConvs(); updateComposerState(); closeDrawer(); if (S.view !== 'study') switchView('study');
+    $('thread').scrollTop = $('thread').scrollHeight;
+  } catch (e) {
+    if (e.status === 404) { localStorage.removeItem('ss_conv:' + S.sid); S.convId = null; renderWelcome(); if (!silent) toast('That conversation no longer exists.', 'err'); await loadConvs(); }
+    else if (!silent) toast(e.message, 'err'); else renderWelcome();
+  }
+}
+function newChat() {
+  if (S.busy) stopGeneration();
+  S.convId = null; localStorage.removeItem('ss_conv:' + S.sid);
+  renderWelcome(); renderConvs(); updateComposerState(); closeDrawer();
+  if (S.view !== 'study') switchView('study');
+  $('composerInput').focus();
+}
+async function deleteConv(id) {
+  const c = S.convs.find(x => x.id === id);
+  if (!confirm(`Delete the conversation “${(c && c.title) || 'Untitled'}”?`)) return;
+  try { await api(`/sessions/${S.sid}/conversations/${id}`, 'DELETE'); if (id === S.convId) newChat(); await loadConvs(); toast('Conversation deleted', 'ok'); }
+  catch (e) { toast(e.message, 'err'); }
 }
 
-// Fallback: show plain results if AI is unavailable
-function renderFallbackResults(results, query) {
-  const area = document.getElementById('resultsArea');
-  area.innerHTML = `
-    <div class="results-header">
-      <span class="results-count">${results.length} result${results.length!==1?'s':''} for "<strong>${esc(query)}</strong>"</span>
-      <span class="results-alg">BM25 · AI unavailable</span>
-    </div>`;
-  results.forEach((r, i) => {
-    const card = document.createElement('div');
-    card.className = 'result-card';
-    card.innerHTML = `
-      <div class="rc-head">
-        <div class="rc-head-left">
-          <span class="rc-source">${esc(r.doc_name)}</span>
-          <span class="rc-slide">p.${r.slide_num}</span>
-        </div>
-        <span class="rc-score">score ${r.score}</span>
-      </div>
-      <div class="rc-body"><div class="rc-text">${r.highlighted}</div></div>`;
-    area.appendChild(card);
+// ─── SUGGESTIONS ─────────────────────────────────────────────────────────────────────────────────────
+async function loadSuggestions() {
+  const bar = $('sugsBar');
+  if (!S.docs.length) { bar.classList.add('hidden'); return; }
+  try {
+    const d = await api(`/sessions/${S.sid}/suggestions`);
+    if (!d.suggestions.length) { bar.classList.add('hidden'); return; }
+    bar.innerHTML = d.suggestions.map(q => `<button type="button" class="sug" data-act="sug" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+    showSugs(!$('threadInner').querySelector('.turn-user'));
+  } catch (e) { bar.classList.add('hidden'); }
+}
+
+// ─── PASSAGE VIEWER ──────────────────────────────────────────────────────────────────────────────────
+let pvState = null;
+function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+function closeViewer() { $('viewer').classList.remove('open'); pvState = null; }
+function openSource(src, sid) {
+  sid = sid || S.sid;
+  pvState = { src, sid, token: uid() };
+  const me = pvState;
+  $('pvDoc').textContent = src.doc_name || 'Document';
+  $('pvLoc').textContent = src.location || ''; $('pvLoc').style.display = src.location ? '' : 'none';
+  $('pvKicker').textContent = src.legacy ? 'Recorded with an older answer' : 'The passage this answer relied on';
+  renderPassage(me, src.text ? src : null, null, null, src.legacy ? 'This answer was saved before exact passages were recorded. Ask the question again to see the supporting text.' : '');
+  $('viewer').classList.add('open');
+  if (!src.chunk_id) return;
+  api(`/sessions/${sid}/passages/${encodeURIComponent(src.chunk_id)}?context=true`).then(p => {
+    if (pvState !== me) return;
+    let note = '';
+    if (src.text && norm(p.text) !== norm(src.text)) note = 'This passage has changed since the answer was written. Showing the current text; the original is below.';
+    renderPassage(me, p, p.prev, p.next, note, note ? src.text : '');
+    $('pvLoc').textContent = p.location || src.location || '';
+  }).catch(e => {
+    if (pvState !== me) return;
+    if (e.status === 404) renderPassage(me, src.text ? src : null, null, null, 'This document has been removed from the notebook. Showing the copy saved with the answer.');
+  });
+}
+function renderPassage(me, p, prev, next, note, original) {
+  if (pvState !== me) return;
+  const b = $('pvBody');
+  let h = '';
+  if (note) h += `<div class="notice info" style="margin-bottom:14px"><span class="nb">${esc(note)}</span></div>`;
+  if (prev) h += `<div class="pv-ctx"><small>Before · ${esc(prev.location)}</small>${esc(prev.text)}</div>`;
+  if (p) h += `<div class="pv-pass" id="pvTarget">${headOf(p.heading, p.text) ? `<div class="pv-heading">${esc(headOf(p.heading, p.text))}</div>` : ''}${esc(p.text)}</div>`;
+  if (next) h += `<div class="pv-ctx"><small>After · ${esc(next.location)}</small>${esc(next.text)}</div>`;
+  if (original) h += `<details class="cands" style="padding:10px 0"><summary>Original text</summary><div class="pv-ctx">${esc(original)}</div></details>`;
+  const doc_id = (p && p.doc_id) || me.src.doc_id;
+  if (doc_id && me.sid === S.sid) h += `<div class="pv-actions"><button type="button" data-act="view-doc" data-id="${esc(doc_id)}" data-chunk="${esc((p && p.id) || me.src.chunk_id || '')}">Read the whole document</button></div>`;
+  b.innerHTML = h;
+}
+async function openDocument(docId, targetChunk, sidOverride) {
+  const sid = sidOverride || S.sid;
+  const doc = S.docs.find(d => d.id === docId);
+  pvState = { src: { doc_name: doc ? doc.filename : '', doc_id: docId }, sid, token: uid() };
+  const me = pvState;
+  $('pvDoc').textContent = doc ? doc.filename : 'Document'; $('pvLoc').style.display = 'none';
+  $('pvKicker').textContent = 'Whole document';
+  $('pvBody').innerHTML = statusHTML('Loading the document…');
+  $('viewer').classList.add('open');
+  try {
+    const d = await api(`/sessions/${sid}/documents/${docId}`);
+    if (pvState !== me) return;
+    $('pvDoc').textContent = d.document.filename;
+    $('pvBody').innerHTML = d.passages.map(p => `<div class="pv-doc-pass${p.id === targetChunk ? ' target' : ''}" ${p.id === targetChunk ? 'id="pvTarget"' : ''}><small>${esc(p.location)}${headOf(p.heading, p.text) ? ' · ' + esc(headOf(p.heading, p.text)) : ''}</small>${esc(p.text)}</div>`).join('') || '<div class="empty-card">This document has no readable passages.</div>';
+    const t = $('pvTarget'); if (t) t.scrollIntoView({ block: 'center' });
+  } catch (e) { if (pvState === me) $('pvBody').innerHTML = `<div class="notice err"><span class="nb">${esc(e.message)}</span></div>`; }
+}
+
+// ─── SHARE ───────────────────────────────────────────────────────────────────────────────────────────
+async function shareSession() {
+  try {
+    const d = await api(`/sessions/${S.sid}/share`, 'POST');
+    S.shareToken = d.token;
+    $('shareUrl').value = window.location.origin + d.share_url;
+    $('shareModal').classList.add('open');
+  } catch (e) { toast(e.message, 'err'); }
+}
+function closeShare() { $('shareModal').classList.remove('open'); }
+function copyShareUrl() {
+  const input = $('shareUrl');
+  const done = () => toast('Link copied', 'ok');
+  (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject()).then(done).catch(() => { input.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Press Ctrl/Cmd+C to copy the link', ''); } });
+}
+async function revokeShare() {
+  if (!S.shareToken) return;
+  if (!confirm('Turn off this link? Anyone who has it will lose access immediately.')) return;
+  try { await api(`/sessions/${S.sid}/share/${S.shareToken}`, 'DELETE'); S.shareToken = null; closeShare(); toast('Sharing is off. The old link no longer works.', 'ok'); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+// ─── EVENT DELEGATION for dynamically rendered controls ──────────────────────────────────────────────
+function wireDelegates() {
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'open-src') { const s = S.srcReg[+el.dataset.i]; if (s) openSource(s); }
+    else if (act === 'retry-ask') { const card = el.closest('.turn-ai').firstChild; const t = card._retry; if (t && !S.busy) runAsk({ ...t, convId: S.convId }); }
+    else if (act === 'open-conv') openConversation(el.dataset.id);
+    else if (act === 'del-conv') deleteConv(el.dataset.id);
+    else if (act === 'open-doc') { closeDrawer(); openDocument(el.dataset.id); }
+    else if (act === 'del-doc') deleteDoc(el.dataset.id);
+    else if (act === 'view-doc') openDocument(el.dataset.id, el.dataset.chunk);
+    else if (act === 'sug') { const ta = $('composerInput'); ta.value = el.dataset.q; autosize(); ask(); }
+    else if (act === 'fc-flip') flipCard();
+    else if (act === 'fc-src') { const c = FC.cards[FC.i]; if (c && c.source) openSource(c.source); }
+    else if (act === 'qz-pick') quizPick(+el.dataset.i);
+    else if (act === 'qz-src') { const s = S.srcReg[+el.dataset.i]; if (s) openSource(s); }
+    else if (act === 'qz-open') openSavedQuiz(el.dataset.id);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.matches && e.target.matches('[data-act="fc-flip"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flipCard(); }
+    if (S.view === 'quiz' && Q.active && !Q.answered && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) {
+      const k = e.key.toLowerCase(), i = '1234'.indexOf(k) >= 0 && k ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
+      if (k.length === 1 && i >= 0 && Q.questions[Q.idx] && i < Q.questions[Q.idx].options.length) quizPick(i);
+    }
   });
 }
 
-// ─── CONVERSATIONS ────────────────────────────────────────────────────────────
-async function loadConvs() {
-  const convs = await api(`/sessions/${sessionId}/conversations`).catch(()=>null);
-  if (!convs) return;
-  const el = document.getElementById('convList');
-  if (!convs.length) { el.innerHTML='<div style="font-size:11px;color:var(--text3);padding:3px 0">None yet</div>'; return; }
-  el.innerHTML = convs.map(c=>`
-    <div class="conv-item" title="${esc(c.title||'Untitled')}">${esc((c.title||'Untitled').slice(0,32))}${(c.title||'').length>32?'…':''}</div>`
-  ).join('');
+// ─── STUDY LOOP: shared helpers ──────────────────────────────────────────────────────────────────────
+function errorBox(msg, retryJs, label) {
+  return `<div class="notice err" style="margin:6px 0"><span class="nb">${esc(msg)}</span>${retryJs ? `<button type="button" onclick="${retryJs}">${esc(label || 'Try again')}</button>` : ''}</div>`;
+}
+function needDocsBox() {
+  return `<div class="empty-card"><h3>Add your notes first</h3>Flashcards and quizzes are built from your uploaded documents.<br><button class="fv-btn" onclick="openUpload()">Upload notes</button></div>`;
+}
+function aiOff() { return S.health && S.health.ai === 'not configured'; }
+function aiOffBox() {
+  return `<div class="notice"><span class="nb"><strong>AI isn't set up on this server,</strong> so flashcards and quizzes can't be generated. Searching your notes still works.</span></div>`;
+}
+function sourceBtn(src, act) {
+  if (!src) return '';
+  const i = reg(src);
+  return `<button type="button" class="sb-link" data-act="${act}" data-i="${i}">📄 ${esc(src.doc_name)} · ${esc(src.location || '')} — read the passage</button>`;
+}
+function resetStudyState() {
+  FC.cards = []; FC.i = 0; FC.set = null; Q.active = false; Q.id = null; Q.questions = [];
+  $('fcArea').innerHTML = ''; $('quizArea').innerHTML = '';
 }
 
-// ─── SUGGESTIONS ─────────────────────────────────────────────────────────────
-async function loadSuggestions() {
+// ─── FLASHCARDS ──────────────────────────────────────────────────────────────────────────────────────
+const FC = { set: null, cards: [], i: 0 };
+function renderFcHome() {
+  if (FC.cards.length) return;
+  $('fcArea').innerHTML = !S.docs.length ? needDocsBox() : aiOff() ? aiOffBox()
+    : '<div class="empty-card"><h3>Make a deck from your notes</h3>Pick a topic or leave it blank, then press Generate. Every card shows the passage it came from.</div>';
+}
+async function generateFlashcards() {
+  const topic = $('fcTopic').value.trim(), count = parseInt($('fcCount').value), btn = $('fcGenBtn'), area = $('fcArea'), sid = S.sid;
+  btn.disabled = true; btn.textContent = 'Generating…';
+  area.innerHTML = statusHTML('Reading your notes and writing cards…');
   try {
-    const d = await api(`/sessions/${sessionId}/suggestions`);
-    const bar = document.getElementById('sugsBar');
-    if (!d.suggestions.length) return;
-    bar.classList.remove('hidden');
-    bar.innerHTML = d.suggestions.map(q=>
-      `<button class="sug" onclick="useSug('${q.replace(/'/g,"\\'")}')"> ${esc(q)}</button>`
-    ).join('');
-  } catch(e){}
+    const d = await api(`/sessions/${sid}/flashcards`, 'POST', { topic, count });
+    if (sid !== S.sid) return;
+    FC.set = d.set_id; FC.cards = d.flashcards; FC.i = 0;
+    renderFlashcard();
+    if (d.dropped) toast(`${d.dropped} unusable card${d.dropped !== 1 ? 's were' : ' was'} skipped`, '');
+  } catch (e) { area.innerHTML = e.status === 503 && aiOff() ? aiOffBox() : errorBox(e.message, 'generateFlashcards()'); }
+  btn.disabled = false; btn.textContent = 'Generate';
+}
+function renderFlashcard() {
+  const c = FC.cards[FC.i], last = FC.i === FC.cards.length - 1;
+  $('fcArea').innerHTML = `
+    <div class="fc-container">
+      <div class="fc-progress">Card ${FC.i + 1} of ${FC.cards.length}</div>
+      <div class="fc-card-wrap" data-act="fc-flip" role="button" tabindex="0" aria-pressed="false" aria-label="Flashcard. Press Enter or Space to flip.">
+        <div class="fc-card" id="fcCard">
+          <div class="fc-face fc-front"><span class="fc-label">Question</span>${esc(c.front)}</div>
+          <div class="fc-face fc-back"><span class="fc-label">Answer</span>${esc(c.back)}</div>
+        </div>
+      </div>
+      <div class="fc-src">${c.source ? `<button type="button" data-act="fc-src">📄 ${esc(c.source.doc_name)} · ${esc(c.source.location || '')} — read the passage</button>` : ''}</div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcPrev()" ${FC.i === 0 ? 'disabled' : ''}>← Prev</button>
+        <button class="fc-nav-btn" onclick="fcNext()">${last ? 'Finish ✓' : 'Next →'}</button>
+      </div>
+    </div>`;
+  const w = document.querySelector('.fc-card-wrap'); if (w && FC.i >= 0) w.focus({ preventScroll: true });
+}
+function flipCard() {
+  const card = $('fcCard'); if (!card) return;
+  const on = card.classList.toggle('flipped');
+  const w = card.parentElement; w.setAttribute('aria-pressed', on ? 'true' : 'false');
+  w.setAttribute('aria-label', on ? `Answer: ${FC.cards[FC.i].back}. Press Enter or Space to flip back.` : 'Flashcard. Press Enter or Space to flip.');
+}
+function fcPrev() { if (FC.i > 0) { FC.i--; renderFlashcard(); } }
+async function fcNext() {
+  if (FC.i < FC.cards.length - 1) { FC.i++; renderFlashcard(); return; }
+  const n = FC.cards.length;
+  try { await api(`/sessions/${S.sid}/flashcards/${FC.set}/complete`, 'POST'); } catch (e) { toast("Couldn't record this review: " + e.message, 'err'); }
+  $('fcArea').innerHTML = `<div class="quiz-score"><h2>Deck finished</h2><div class="score-big">${n}</div><p>card${n !== 1 ? 's' : ''} reviewed</p><div class="qz-actions"><button class="fv-btn" onclick="FC.cards=[];generateFlashcards()">Make another deck</button></div></div>`;
+  FC.cards = [];
 }
 
-function useSug(q) {
-  document.getElementById('queryInput').value = q;
-  runSearch();
+// ─── QUIZ ────────────────────────────────────────────────────────────────────────────────────────────
+const Q = { active: false, id: null, questions: [], idx: 0, answers: [], attemptKey: null, answered: false, topic: '', parent: null };
+async function renderQuizHome() {
+  if (Q.active) return;
+  const area = $('quizArea');
+  if (!S.docs.length) { area.innerHTML = needDocsBox(); return; }
+  const sid = S.sid;
+  let html = aiOff() ? aiOffBox() : '<div class="empty-card"><h3>Test yourself</h3>Choose a topic or leave it blank. After the quiz you can retry only the questions you missed and jump to the passage that answers each one.</div>';
+  area.innerHTML = html;
+  try {
+    const d = await api(`/sessions/${sid}/quizzes`);
+    if (sid !== S.sid || Q.active) return;
+    const rows = d.quizzes.filter(q => q.attempts.length);
+    if (rows.length) area.innerHTML = html + `<div class="src-title" style="margin-top:8px">Your recent quizzes</div><div class="qz-hist">${rows.map(q => {
+      const a = q.attempts[0], pct = a.total ? Math.round(a.score / a.total * 100) : 0;
+      return `<button type="button" class="qz-hist-row" data-act="qz-open" data-id="${esc(q.quiz_id)}"><span>${esc(q.topic || 'All topics')}${q.parent_id ? ' · retry of missed' : ''}</span><span style="color:var(--text3)">${shortTime(a.created_at)}</span><span class="sc">${a.score}/${a.total} · ${pct}%</span></button>`; }).join('')}</div>`;
+  } catch (e) { /* history is a nicety; the generator above still works */ }
+}
+async function generateQuiz() {
+  const topic = $('quizTopic').value.trim(), count = parseInt($('quizCount').value), btn = $('quizGenBtn'), area = $('quizArea'), sid = S.sid;
+  btn.disabled = true; btn.textContent = 'Generating…'; Q.active = false;
+  area.innerHTML = statusHTML('Writing questions from your notes…');
+  try {
+    const d = await api(`/sessions/${sid}/quiz`, 'POST', { topic, count });
+    if (sid !== S.sid) return;
+    startQuiz(d);
+    if (d.dropped) toast(`${d.dropped} malformed question${d.dropped !== 1 ? 's were' : ' was'} skipped`, '');
+  } catch (e) { area.innerHTML = e.status === 503 && aiOff() ? aiOffBox() : errorBox(e.message, 'generateQuiz()'); }
+  btn.disabled = false; btn.textContent = 'Start quiz';
+}
+function startQuiz(d) {
+  Object.assign(Q, { active: true, id: d.quiz_id, questions: d.questions, idx: 0, answers: [], attemptKey: uid(), answered: false, topic: d.topic || '', parent: d.parent_id || null });
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const q = Q.questions[Q.idx], letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+  Q.answered = false;
+  $('quizArea').innerHTML = `
+    <div class="quiz-question">
+      <div class="quiz-q-num">${Q.parent ? 'Retrying a missed question · ' : ''}Question ${Q.idx + 1} of ${Q.questions.length}</div>
+      <div class="quiz-q-text" id="qzText">${esc(q.question)}</div>
+      <div class="quiz-options" id="quizOpts" role="group" aria-labelledby="qzText">
+        ${q.options.map((o, i) => `<button type="button" class="quiz-opt qz-opt" data-act="qz-pick" data-i="${i}"><span class="quiz-opt-letter">${letters[i]}</span><span>${esc(o)}</span></button>`).join('')}
+      </div>
+      <div id="quizExpl" aria-live="polite"></div>
+    </div>
+    <div class="quiz-nav"><button class="fv-btn" id="quizNextBtn" onclick="quizNext()" disabled>${Q.idx === Q.questions.length - 1 ? 'See results' : 'Next →'}</button><span class="fv-note" style="align-self:center">Tip: press 1–4 or A–D to answer.</span></div>`;
+  const first = document.querySelector('#quizOpts .quiz-opt'); if (first) first.focus({ preventScroll: true });
+}
+function quizPick(idx) {
+  if (Q.answered || !Q.active) return;
+  Q.answered = true; Q.answers[Q.idx] = idx;
+  const q = Q.questions[Q.idx];
+  document.querySelectorAll('#quizOpts .quiz-opt').forEach((o, i) => {
+    o.classList.add('answered'); o.disabled = true;
+    if (i === q.correct) o.classList.add('correct'); else if (i === idx) o.classList.add('incorrect');
+  });
+  const ok = idx === q.correct;
+  $('quizExpl').innerHTML = `<div class="quiz-explanation"><strong>${ok ? 'Correct.' : 'Not quite.'}</strong> ${q.explanation ? esc(q.explanation) : ''}${q.source ? `<div style="margin-top:8px">${sourceBtn(q.source, 'qz-src')}</div>` : ''}</div>`;
+  const nb = $('quizNextBtn'); nb.disabled = false; nb.focus();
+}
+function quizNext() {
+  if (Q.idx < Q.questions.length - 1) { Q.idx++; renderQuizQ(); } else submitQuiz();
+}
+async function submitQuiz() {
+  const area = $('quizArea'), sid = S.sid;
+  area.innerHTML = statusHTML('Checking your answers…');
+  try {
+    const r = await api(`/sessions/${sid}/quizzes/${Q.id}/attempts`, 'POST', { attempt_id: Q.attemptKey, answers: Q.questions.map((_, i) => Q.answers[i] == null ? null : Q.answers[i]) });
+    Q.active = false;
+    renderQuizResults(r, Q.id);
+  } catch (e) {
+    // the answers are kept in memory: retrying re-sends the SAME attempt id, so it can never be counted twice
+    area.innerHTML = errorBox("Your answers couldn't be saved: " + e.message, 'submitQuiz()', 'Save my answers again');
+  }
+}
+function gradeLocal(questions, answers) {
+  const results = questions.map((q, i) => ({ index: i, chosen: answers[i] == null ? null : answers[i], correct: q.correct, is_correct: answers[i] === q.correct,
+    question: q.question, options: q.options, explanation: q.explanation || '', source: q.source }));
+  return { score: results.filter(r => r.is_correct).length, total: questions.length, results, missed: results.filter(r => !r.is_correct).map(r => r.index) };
+}
+function renderQuizResults(r, quizId) {
+  const pct = r.total ? Math.round(r.score / r.total * 100) : 0, miss = r.results.filter(x => !x.is_correct);
+  $('quizArea').innerHTML = `
+    <div class="quiz-score"><h2>${r.missed.length ? 'Quiz complete' : 'Perfect score'}</h2><div class="score-big">${pct}%</div><p>${r.score} of ${r.total} correct · saved</p></div>
+    ${miss.length ? `<div class="src-title">What you missed — and where your notes say it</div>` : ''}
+    ${miss.map(m => `<div class="qz-miss"><h4>${esc(m.question)}</h4><div class="ans">Your answer: <b class="bad">${m.chosen == null ? '(skipped)' : esc(m.options[m.chosen])}</b><br>Correct answer: <b class="good">${esc(m.options[m.correct])}</b>${m.explanation ? `<br>${esc(m.explanation)}` : ''}${m.source ? `<div style="margin-top:6px">${sourceBtn(m.source, 'qz-src')}</div>` : ''}</div></div>`).join('')}
+    <div class="qz-actions">
+      ${miss.length ? `<button class="fv-btn" id="retryMissedBtn" onclick="retryMissed('${esc(quizId)}','${esc(r.attempt_id)}')">Retry the ${miss.length} I missed</button>` : ''}
+      <button class="fv-btn sec" onclick="Q.active=false;renderQuizHome()">Back to quizzes</button>
+    </div>`;
+  const b = $('retryMissedBtn') || document.querySelector('#quizArea .fv-btn'); if (b) b.focus({ preventScroll: true });
+}
+async function retryMissed(quizId, attemptId) {
+  const btn = $('retryMissedBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Preparing…'; }
+  try { startQuiz(await api(`/sessions/${S.sid}/quizzes/${quizId}/retry-missed`, 'POST', { attempt_id: attemptId })); }
+  catch (e) { toast(e.message, 'err'); if (btn) { btn.disabled = false; btn.textContent = 'Try again'; } }
+}
+async function openSavedQuiz(id) {
+  const area = $('quizArea'); area.innerHTML = statusHTML('Opening your saved quiz…');
+  try {
+    const d = await api(`/sessions/${S.sid}/quizzes/${id}`);
+    if (!d.attempts.length) { startQuiz(d); return; }
+    const a = d.attempts[0], g = gradeLocal(d.questions, a.answers);
+    renderQuizResults({ ...g, attempt_id: a.attempt_id }, id);
+  } catch (e) { area.innerHTML = errorBox(e.message, 'renderQuizHome()'); }
 }
 
-// ─── UI UTILS ─────────────────────────────────────────────────────────────────
-function enableSearch() {
-  document.getElementById('queryInput').disabled = false;
-  document.getElementById('searchBtn').disabled  = false;
-  document.getElementById('queryInput').placeholder = 'Ask a question about your documents…';
-}
-function disableSearch() {
-  document.getElementById('queryInput').disabled = true;
-  document.getElementById('searchBtn').disabled  = true;
-}
-function openUpload()  { document.getElementById('uploadModal').classList.add('open'); }
-function closeUpload() { document.getElementById('uploadModal').classList.remove('open'); }
-function toast(msg, type='') {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = 'toast show ' + type;
-  setTimeout(()=>el.className='toast', 3000);
-}
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// ─── PROGRESS ────────────────────────────────────────────────────────────────────────────────────────
+async function loadProgress() {
+  const area = $('progressArea'), sid = S.sid;
+  area.innerHTML = statusHTML('Loading your progress…');
+  try {
+    const d = await api(`/sessions/${sid}/progress`);
+    if (sid !== S.sid) return;
+    const s = d.stats;
+    let html = `<div class="prog-stats">
+      <div class="prog-stat-card"><div class="stat-val">${s.streak_days}</div><div class="stat-label">Day streak</div></div>
+      <div class="prog-stat-card"><div class="stat-val">${s.total_searches}</div><div class="stat-label">Questions asked</div></div>
+      <div class="prog-stat-card"><div class="stat-val">${s.total_quizzes}</div><div class="stat-label">Quizzes taken</div></div>
+      <div class="prog-stat-card"><div class="stat-val">${s.total_flashcards}</div><div class="stat-label">Decks reviewed</div></div>
+      <div class="prog-stat-card"><div class="stat-val">${s.total_quizzes ? Math.round(s.avg_quiz_score) + '%' : '—'}</div><div class="stat-label">Average quiz score</div></div>
+    </div>`;
+    if (d.activities.length) {
+      html += '<div class="src-title" style="margin-top:12px">Recent activity</div>';
+      const icons = { search: '🔍', quiz: '✅', flashcards: '🃏', flashcard: '🃏' }, names = { search: 'Question', quiz: 'Quiz', flashcards: 'Flashcards', flashcard: 'Flashcards' };
+      d.activities.forEach(a => {
+        const detail = a.activity_type === 'quiz' && a.score != null ? `${a.score}/${a.total} correct${a.topic ? ' · ' + a.topic : ''}` : a.activity_type.startsWith('flash') && a.score != null ? `${a.score} card${a.score !== 1 ? 's' : ''}${a.topic ? ' · ' + a.topic : ''}` : (a.topic || '');
+        html += `<div class="prog-activity"><div class="prog-act-icon ${a.activity_type === 'flashcard' ? 'flashcards' : esc(a.activity_type)}" aria-hidden="true">${icons[a.activity_type] || '📚'}</div><div class="prog-act-info"><div class="prog-act-type">${esc(names[a.activity_type] || a.activity_type)}</div><div class="prog-act-detail">${esc(detail)} · ${timeAgo(a.created_at)}</div></div></div>`;
+      });
+    } else html += '<div class="empty-card"><h3>No activity yet</h3>Ask a question, take a quiz or review a deck and it will show up here.</div>';
+    area.innerHTML = html;
+  } catch (e) { area.innerHTML = errorBox(e.message, 'loadProgress()'); }
 }
 
-// ─── COMMUNITY ─────────────────────────────────────────────────────────────
+// ─── COMMUNITY + PROFILES (unchanged behaviour) ───
 let commCategory = '';
 let commClasses = [];
 let viewingPostId = null;
 let profileUserId = null;
 let editingBio = false;
-
-function switchView(view) {
-  const views = ['study','community','flashcards','quiz','progress'];
-  const els = {study:'studyView',community:'communityView',flashcards:'flashcardsView',quiz:'quizView',progress:'progressView'};
-  const navs = {study:'navStudy',community:'navCommunity',flashcards:'navFlashcards',quiz:'navQuiz',progress:'navProgress'};
-  views.forEach(v => {
-    const el = document.getElementById(els[v]);
-    const nav = document.getElementById(navs[v]);
-    if (v === view) { el.classList.add('active'); el.style.display = 'flex'; nav.classList.add('active'); }
-    else { el.classList.remove('active'); el.style.display = 'none'; nav.classList.remove('active'); }
-  });
-  if (view === 'community') { if (!commClasses.length) loadClasses(); loadPosts(); }
-  if (view === 'progress') loadProgress();
-}
 
 async function loadClasses() {
   try {
@@ -1898,212 +2611,8 @@ function timeAgo(ts) {
   return Math.floor(diff / 86400) + 'd ago';
 }
 
-// ─── PASSWORD RESET ─────────────────────────────────────────────────────────
-async function requestReset() {
-  const email = document.getElementById('resetEmail').value.trim();
-  const errEl = document.getElementById('resetError');
-  errEl.classList.remove('show');
-  if (!email) { errEl.textContent = 'Enter your email'; errEl.classList.add('show'); return; }
-  try {
-    const d = await api('/auth/reset-request', 'POST', { email });
-    if (d.token) {
-      document.getElementById('resetToken').value = d.token;
-      document.getElementById('resetStep1').style.display = 'none';
-      document.getElementById('resetStep2').style.display = 'flex';
-      toast('Reset token generated', 'ok');
-    } else {
-      toast('If that email exists, a reset token was generated', 'ok');
-    }
-  } catch(e) { errEl.textContent = e.message; errEl.classList.add('show'); }
-}
 
-async function doReset() {
-  const token = document.getElementById('resetToken').value.trim();
-  const pw = document.getElementById('resetNewPw').value;
-  const errEl = document.getElementById('resetError');
-  errEl.classList.remove('show');
-  if (!token || !pw) { errEl.textContent = 'Fill in all fields'; errEl.classList.add('show'); return; }
-  if (pw.length < 6) { errEl.textContent = 'Password must be at least 6 characters'; errEl.classList.add('show'); return; }
-  try {
-    await api('/auth/reset', 'POST', { token, new_password: pw });
-    toast('Password reset! You can now sign in.', 'ok');
-    document.getElementById('resetStep1').style.display = 'block';
-    document.getElementById('resetStep2').style.display = 'none';
-    switchTab('login');
-  } catch(e) { errEl.textContent = e.message; errEl.classList.add('show'); }
-}
-
-// ─── FLASHCARDS ─────────────────────────────────────────────────────────────
-let fcCards = [];
-let fcIndex = 0;
-
-async function generateFlashcards() {
-  const topic = document.getElementById('fcTopic').value.trim();
-  const count = parseInt(document.getElementById('fcCount').value);
-  const btn = document.getElementById('fcGenBtn');
-  const area = document.getElementById('fcArea');
-  btn.disabled = true; btn.textContent = 'Generating…';
-  area.innerHTML = '<div class="thinking"><div class="dots"><span></span><span></span><span></span></div>AI is creating flashcards…</div>';
-  try {
-    const d = await api(`/sessions/${sessionId}/flashcards`, 'POST', { topic, count });
-    fcCards = d.flashcards;
-    fcIndex = 0;
-    if (!fcCards.length) { area.innerHTML = '<div class="comm-empty"><h3>No flashcards generated</h3><p>Try a different topic or upload more material.</p></div>'; return; }
-    renderFlashcard();
-  } catch(e) { area.innerHTML = `<div class="comm-empty"><h3>Error</h3><p>${esc(e.message)}</p></div>`; toast(e.message, 'err'); }
-  btn.disabled = false; btn.textContent = 'Generate';
-}
-
-function renderFlashcard() {
-  const area = document.getElementById('fcArea');
-  const c = fcCards[fcIndex];
-  area.innerHTML = `
-    <div class="fc-container">
-      <div class="fc-progress">Card ${fcIndex + 1} of ${fcCards.length}</div>
-      <div class="fc-card-wrap" onclick="this.querySelector('.fc-card').classList.toggle('flipped')">
-        <div class="fc-card">
-          <div class="fc-face fc-front"><span class="fc-label">Question</span>${esc(c.front)}</div>
-          <div class="fc-face fc-back"><span class="fc-label">Answer</span>${esc(c.back)}</div>
-        </div>
-      </div>
-      <div class="fc-nav">
-        <button class="fc-nav-btn" onclick="fcPrev()" ${fcIndex===0?'disabled':''}>← Prev</button>
-        <button class="fc-nav-btn" onclick="fcNext()">${fcIndex===fcCards.length-1?'Finish →':'Next →'}</button>
-      </div>
-    </div>`;
-}
-
-function fcPrev() { if (fcIndex > 0) { fcIndex--; renderFlashcard(); } }
-function fcNext() {
-  if (fcIndex < fcCards.length - 1) { fcIndex++; renderFlashcard(); }
-  else {
-    document.getElementById('fcArea').innerHTML = `<div class="quiz-score"><h2>All done!</h2><div class="score-big">${fcCards.length}</div><p>flashcards reviewed</p><button class="fv-btn" onclick="generateFlashcards()">Generate More</button></div>`;
-    api(`/sessions/${sessionId}/progress`, 'POST', { activity_type: 'flashcards', topic: document.getElementById('fcTopic').value.trim(), score: fcCards.length, total: fcCards.length }).catch(()=>{});
-  }
-}
-
-// ─── QUIZ ───────────────────────────────────────────────────────────────────
-let quizQs = [];
-let quizIdx = 0;
-let quizScore = 0;
-let quizAnswered = false;
-
-async function generateQuiz() {
-  const topic = document.getElementById('quizTopic').value.trim();
-  const count = parseInt(document.getElementById('quizCount').value);
-  const btn = document.getElementById('quizGenBtn');
-  const area = document.getElementById('quizArea');
-  btn.disabled = true; btn.textContent = 'Generating…';
-  area.innerHTML = '<div class="thinking"><div class="dots"><span></span><span></span><span></span></div>AI is creating questions…</div>';
-  try {
-    const d = await api(`/sessions/${sessionId}/quiz`, 'POST', { topic, count });
-    quizQs = d.questions;
-    quizIdx = 0; quizScore = 0; quizAnswered = false;
-    if (!quizQs.length) { area.innerHTML = '<div class="comm-empty"><h3>No questions generated</h3><p>Try a different topic or upload more material.</p></div>'; return; }
-    renderQuizQ();
-  } catch(e) { area.innerHTML = `<div class="comm-empty"><h3>Error</h3><p>${esc(e.message)}</p></div>`; toast(e.message, 'err'); }
-  btn.disabled = false; btn.textContent = 'Start Quiz';
-}
-
-function renderQuizQ() {
-  const area = document.getElementById('quizArea');
-  const q = quizQs[quizIdx];
-  const letters = ['A','B','C','D'];
-  quizAnswered = false;
-  area.innerHTML = `
-    <div class="quiz-question">
-      <div class="quiz-q-num">Question ${quizIdx+1} of ${quizQs.length}</div>
-      <div class="quiz-q-text">${esc(q.question)}</div>
-      <div class="quiz-options" id="quizOpts">
-        ${q.options.map((o,i) => `<div class="quiz-opt" data-idx="${i}" onclick="selectQuizOpt(${i})"><span class="quiz-opt-letter">${letters[i]}</span>${esc(o)}</div>`).join('')}
-      </div>
-      <div id="quizExpl" style="display:none"></div>
-    </div>
-    <div class="quiz-nav"><button class="fv-btn" id="quizNextBtn" onclick="quizNext()" disabled>Next →</button></div>`;
-}
-
-function selectQuizOpt(idx) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-  const q = quizQs[quizIdx];
-  const opts = document.querySelectorAll('#quizOpts .quiz-opt');
-  opts.forEach(o => {
-    o.classList.add('answered');
-    const oi = parseInt(o.dataset.idx);
-    if (oi === q.correct) o.classList.add('correct');
-    else if (oi === idx) o.classList.add('incorrect');
-  });
-  if (idx === q.correct) quizScore++;
-  if (q.explanation) {
-    const expl = document.getElementById('quizExpl');
-    expl.style.display = 'block';
-    expl.innerHTML = `<div class="quiz-explanation"><strong>Explanation:</strong> ${esc(q.explanation)}</div>`;
-  }
-  document.getElementById('quizNextBtn').disabled = false;
-}
-
-function quizNext() {
-  if (quizIdx < quizQs.length - 1) { quizIdx++; renderQuizQ(); }
-  else {
-    const pct = Math.round((quizScore / quizQs.length) * 100);
-    document.getElementById('quizArea').innerHTML = `
-      <div class="quiz-score">
-        <h2>Quiz Complete!</h2>
-        <div class="score-big">${pct}%</div>
-        <p>${quizScore} out of ${quizQs.length} correct</p>
-        <button class="fv-btn" onclick="generateQuiz()">Try Again</button>
-      </div>`;
-    api(`/sessions/${sessionId}/progress`, 'POST', { activity_type: 'quiz', topic: document.getElementById('quizTopic').value.trim(), score: quizScore, total: quizQs.length }).catch(()=>{});
-  }
-}
-
-// ─── PROGRESS ───────────────────────────────────────────────────────────────
-async function loadProgress() {
-  const area = document.getElementById('progressArea');
-  area.innerHTML = '<div class="thinking"><div class="dots"><span></span><span></span><span></span></div>Loading progress…</div>';
-  try {
-    const d = await api(`/sessions/${sessionId}/progress`);
-    const s = d.stats;
-    let html = `<div class="prog-stats">
-      <div class="prog-stat-card"><div class="stat-val">${s.streak_days}</div><div class="stat-label">Day Streak</div></div>
-      <div class="prog-stat-card"><div class="stat-val">${s.total_searches}</div><div class="stat-label">Searches</div></div>
-      <div class="prog-stat-card"><div class="stat-val">${s.total_quizzes}</div><div class="stat-label">Quizzes</div></div>
-      <div class="prog-stat-card"><div class="stat-val">${s.total_flashcards}</div><div class="stat-label">Flashcards</div></div>
-      <div class="prog-stat-card"><div class="stat-val">${s.avg_quiz_score != null ? Math.round(s.avg_quiz_score) + '%' : '—'}</div><div class="stat-label">Avg Quiz Score</div></div>
-    </div>`;
-    if (d.activities.length) {
-      html += '<div style="font-size:12px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.08em;margin-top:8px">Recent Activity</div>';
-      d.activities.forEach(a => {
-        const icons = { search: '🔍', quiz: '✅', flashcards: '🃏' };
-        const icon = icons[a.activity_type] || '📚';
-        const detail = a.score != null ? `Score: ${a.score}/${a.total}` : (a.topic || '');
-        html += `<div class="prog-activity"><div class="prog-act-icon ${a.activity_type}">${icon}</div><div class="prog-act-info"><div class="prog-act-type">${a.activity_type}</div><div class="prog-act-detail">${esc(detail)} · ${timeAgo(a.created_at)}</div></div></div>`;
-      });
-    } else {
-      html += '<div class="comm-empty" style="padding:2rem"><p>No activity yet. Start searching, taking quizzes, or studying flashcards!</p></div>';
-    }
-    area.innerHTML = html;
-  } catch(e) { area.innerHTML = `<div class="comm-empty"><h3>Error</h3><p>${esc(e.message)}</p></div>`; }
-}
-
-// ─── SHARE ──────────────────────────────────────────────────────────────────
-async function shareSession() {
-  try {
-    const d = await api(`/sessions/${sessionId}/share`, 'POST');
-    const fullUrl = window.location.origin + d.share_url;
-    document.getElementById('shareUrl').value = fullUrl;
-    document.getElementById('shareModal').classList.add('open');
-  } catch(e) { toast('Error creating share link: ' + e.message, 'err'); }
-}
-
-function copyShareUrl() {
-  const input = document.getElementById('shareUrl');
-  navigator.clipboard.writeText(input.value).then(() => toast('Link copied!', 'ok')).catch(() => { input.select(); document.execCommand('copy'); toast('Link copied!', 'ok'); });
-}
-
-init().catch(e => {
-  toast('Cannot connect to backend. Is the server running?', 'err');
-});
+init().catch(e => { console.error(e); toast('Cannot connect to the server. Is it running?', 'err'); });
 </script>
 </body>
 </html>

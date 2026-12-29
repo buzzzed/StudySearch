@@ -1,22 +1,25 @@
-version: '3.8'
-
+# One container serves both the API and the web pages: http://localhost:8000
 services:
-  backend:
-    build: ./backend
+  studysearch:
+    build: .
     ports:
       - "8000:8000"
     environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # AI answers need a key; without it search still works and the app says so.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:8000}
+      # Password-reset email. Without SMTP_HOST the reset form tells the user email isn't set up.
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      # Optional cloud database; leave empty to use the SQLite file in the volume below.
+      - TURSO_DATABASE_URL=${TURSO_DATABASE_URL:-}
+      - TURSO_AUTH_TOKEN=${TURSO_AUTH_TOKEN:-}
     volumes:
-      - ./data:/app/data
+      - studysearch-data:/data
     restart: unless-stopped
 
-  frontend:
-    image: nginx:alpine
-    ports:
-      - "3000:80"
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
-    depends_on:
-      - backend
-    restart: unless-stopped
+volumes:
+  studysearch-data:

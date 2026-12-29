@@ -1,0 +1,15 @@
+.git
+.claude
+__pycache__
+*.pyc
+*.db
+*.db-*
+.env
+arbitrage
+tiphelper
+eval
+test_*.py
+conftest.py
+tests_data
+outbox
+.pytest_cache

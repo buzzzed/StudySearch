@@ -4,6 +4,12 @@ python-multipart==0.0.9
 httpx==0.27.0
 pydantic==2.9.0
 pypdf>=4.0.0
-libsql-experimental>=0.0.68
+# Turso/libSQL driver. (The previous pin, >=0.0.68, is not a published release, so a fresh install failed.)
+libsql-experimental>=0.0.55
 slowapi>=0.1.9
 sse-starlette>=1.6.5
+# Retrieval. fastembed (local ONNX embeddings, ~64 MB model downloaded on first use) is optional at runtime:
+# without it, or with SEMANTIC_SEARCH=off, search falls back to BM25 keyword search.
+snowballstemmer>=2.2
+numpy>=1.26
+fastembed>=0.4

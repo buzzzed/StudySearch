@@ -1,0 +1,3371 @@
+{
+ "meta": {
+  "label": "final-live",
+  "git": {
+   "commit": "2e39164 + working tree (feature/rag-e2e)",
+   "studytool_modified": true,
+   "studytool_sha256_12": "eef8cf7f8f89"
+  },
+  "date": "2026-12-09 14:43",
+  "legacy_ui_flow": false,
+  "n_questions": 48,
+  "uploads_a": [
+   {
+    "file": "biology_glossary.md",
+    "status": 200,
+    "chunks": 4,
+    "ms": 3037
+   },
+   {
+    "file": "campus_guide.pdf",
+    "status": 200,
+    "chunks": 4,
+    "ms": 680
+   },
+   {
+    "file": "cell_biology_lecture.pdf",
+    "status": 200,
+    "chunks": 8,
+    "ms": 1761
+   },
+   {
+    "file": "genetics_slides.pptx",
+    "status": 200,
+    "chunks": 8,
+    "ms": 902
+   },
+   {
+    "file": "lab_manual.docx",
+    "status": 200,
+    "chunks": 4,
+    "ms": 371
+   },
+   {
+    "file": "metabolism_notes.md",
+    "status": 200,
+    "chunks": 4,
+    "ms": 702
+   },
+   {
+    "file": "study_tips.txt",
+    "status": 200,
+    "chunks": 1,
+    "ms": 176
+   },
+   {
+    "file": "syllabus_deck.pptx",
+    "status": 200,
+    "chunks": 10,
+    "ms": 826
+   }
+  ],
+  "uploads_b": [
+   {
+    "file": "private_notes_B.txt",
+    "status": 200,
+    "chunks": 1,
+    "ms": 217
+   },
+   {
+    "file": "syllabus_deck_B.pptx",
+    "status": 200,
+    "chunks": 5,
+    "ms": 875
+   }
+  ],
+  "baseline_text_block_shim": false,
+  "chat_model_override": null
+ },
+ "retrieval": {
+  "all": {
+   "n_answerable": 40,
+   "n_unanswerable": 8,
+   "top1_hit": [
+    34,
+    40
+   ],
+   "top5_all_evidence": [
+    40,
+    40
+   ],
+   "mrr": 0.912,
+   "location_correct": [
+    30,
+    30
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    8
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    40
+   ],
+   "latency_ms_p50": 107.4,
+   "latency_ms_p95": 324.6
+  },
+  "tune": {
+   "n_answerable": 20,
+   "n_unanswerable": 4,
+   "top1_hit": [
+    16,
+    20
+   ],
+   "top5_all_evidence": [
+    20,
+    20
+   ],
+   "mrr": 0.887,
+   "location_correct": [
+    16,
+    16
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    4
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    20
+   ],
+   "latency_ms_p50": 112.3,
+   "latency_ms_p95": 337.4
+  },
+  "heldout": {
+   "n_answerable": 20,
+   "n_unanswerable": 4,
+   "top1_hit": [
+    18,
+    20
+   ],
+   "top5_all_evidence": [
+    20,
+    20
+   ],
+   "mrr": 0.938,
+   "location_correct": [
+    14,
+    14
+   ],
+   "gate_flags_unanswerable": [
+    0,
+    4
+   ],
+   "gate_wrongly_blocks_answerable": [
+    0,
+    20
+   ],
+   "latency_ms_p50": 104.8,
+   "latency_ms_p95": 248.2
+  },
+  "by_category": {
+   "acronym": {
+    "n_answerable": 4,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     4,
+     4
+    ],
+    "top5_all_evidence": [
+     4,
+     4
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     3,
+     3
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     4
+    ],
+    "latency_ms_p50": 226.5,
+    "latency_ms_p95": 455.1
+   },
+   "boundary": {
+    "n_answerable": 1,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     1,
+     1
+    ],
+    "top5_all_evidence": [
+     1,
+     1
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     1,
+     1
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     1
+    ],
+    "latency_ms_p50": 105.2,
+    "latency_ms_p95": 105.2
+   },
+   "exact": {
+    "n_answerable": 10,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     9,
+     10
+    ],
+    "top5_all_evidence": [
+     10,
+     10
+    ],
+    "mrr": 0.925,
+    "location_correct": [
+     6,
+     6
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     10
+    ],
+    "latency_ms_p50": 205.9,
+    "latency_ms_p95": 337.4
+   },
+   "followup": {
+    "n_answerable": 5,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     4,
+     5
+    ],
+    "top5_all_evidence": [
+     5,
+     5
+    ],
+    "mrr": 0.9,
+    "location_correct": [
+     3,
+     3
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     5
+    ],
+    "latency_ms_p50": 68.8,
+    "latency_ms_p95": 119.8
+   },
+   "injection": {
+    "n_answerable": 1,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     1,
+     1
+    ],
+    "top5_all_evidence": [
+     1,
+     1
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     1,
+     1
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     1
+    ],
+    "latency_ms_p50": 107.0,
+    "latency_ms_p95": 107.0
+   },
+   "notes": {
+    "n_answerable": 2,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     2,
+     2
+    ],
+    "top5_all_evidence": [
+     2,
+     2
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     2,
+     2
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     2
+    ],
+    "latency_ms_p50": 60.6,
+    "latency_ms_p95": 61.1
+   },
+   "paraphrase": {
+    "n_answerable": 8,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     5,
+     8
+    ],
+    "top5_all_evidence": [
+     8,
+     8
+    ],
+    "mrr": 0.781,
+    "location_correct": [
+     6,
+     6
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     8
+    ],
+    "latency_ms_p50": 141.2,
+    "latency_ms_p95": 204.5
+   },
+   "similar": {
+    "n_answerable": 6,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     5,
+     6
+    ],
+    "top5_all_evidence": [
+     6,
+     6
+    ],
+    "mrr": 0.917,
+    "location_correct": [
+     6,
+     6
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     6
+    ],
+    "latency_ms_p50": 141.2,
+    "latency_ms_p95": 248.2
+   },
+   "split": {
+    "n_answerable": 3,
+    "n_unanswerable": 0,
+    "top1_hit": [
+     3,
+     3
+    ],
+    "top5_all_evidence": [
+     3,
+     3
+    ],
+    "mrr": 1.0,
+    "location_correct": [
+     2,
+     2
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     0
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     3
+    ],
+    "latency_ms_p50": 90.6,
+    "latency_ms_p95": 91.3
+   },
+   "unanswerable": {
+    "n_answerable": 0,
+    "n_unanswerable": 8,
+    "top1_hit": [
+     0,
+     0
+    ],
+    "top5_all_evidence": [
+     0,
+     0
+    ],
+    "mrr": null,
+    "location_correct": [
+     0,
+     0
+    ],
+    "gate_flags_unanswerable": [
+     0,
+     8
+    ],
+    "gate_wrongly_blocks_answerable": [
+     0,
+     0
+    ],
+    "latency_ms_p50": 74.2,
+    "latency_ms_p95": 94.9
+   }
+  }
+ },
+ "retrieval_records": [
+  {
+   "id": "E1",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 293.0,
+   "server_ms": 162.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E2",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 107.8,
+   "server_ms": 53.6,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E3",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 153.2,
+   "server_ms": 39.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     8
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.25,
+   "loc_ok": true
+  },
+  {
+   "id": "E4",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 230.9,
+   "server_ms": 108.1,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "metabolism_notes.md",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E5",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 236.7,
+   "server_ms": 165.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E6",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 101.7,
+   "server_ms": 26.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E7",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 337.4,
+   "server_ms": 208.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E8",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 181.0,
+   "server_ms": 133.8,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "lab_manual.docx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "E9",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "ms": 123.8,
+   "server_ms": 28.6,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     10
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "E10",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "ms": 233.6,
+   "server_ms": 153.1,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P1",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 204.5,
+   "server_ms": 104.5,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P2",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 98.2,
+   "server_ms": 32.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P3",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 177.3,
+   "server_ms": 79.3,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P4",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 131.0,
+   "server_ms": 60.8,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "P5",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 101.6,
+   "server_ms": 47.5,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "P6",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 151.5,
+   "server_ms": 41.5,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     9
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.25,
+   "loc_ok": true
+  },
+  {
+   "id": "P7",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 154.7,
+   "server_ms": 53.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": true
+  },
+  {
+   "id": "P8",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "ms": 113.8,
+   "server_ms": 45.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     8
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "lab_manual.docx",
+     2
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": null
+  },
+  {
+   "id": "A1",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 455.1,
+   "server_ms": 306.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "metabolism_notes.md",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A2",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 324.6,
+   "server_ms": 90.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A3",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 117.7,
+   "server_ms": 50.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "A4",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "ms": 128.3,
+   "server_ms": 77.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "S1",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 134.6,
+   "server_ms": 85.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": true
+  },
+  {
+   "id": "S2",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 157.2,
+   "server_ms": 76.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "S3",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 58.7,
+   "server_ms": 15.6,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "S4",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 248.2,
+   "server_ms": 162.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "genetics_slides.pptx",
+     2
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "S5",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "ms": 147.9,
+   "server_ms": 61.8,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "S6",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "ms": 97.8,
+   "server_ms": 56.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "M1",
+   "split": "tune",
+   "category": "split",
+   "answerable": true,
+   "ms": 90.6,
+   "server_ms": 41.6,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     6
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "M2",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "ms": 91.3,
+   "server_ms": 60.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "M3",
+   "split": "tune",
+   "category": "boundary",
+   "answerable": true,
+   "ms": 105.2,
+   "server_ms": 62.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "M4",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "ms": 85.3,
+   "server_ms": 26.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     5
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "N1",
+   "split": "heldout",
+   "category": "notes",
+   "answerable": true,
+   "ms": 60.1,
+   "server_ms": 24.9,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     6
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "N2",
+   "split": "tune",
+   "category": "notes",
+   "answerable": true,
+   "ms": 61.1,
+   "server_ms": 27.9,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "F1",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "ms": 49.6,
+   "server_ms": 19.5,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "F2",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 119.8,
+   "server_ms": 42.0,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     4
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "F3",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "ms": 70.0,
+   "server_ms": 35.8,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     2
+    ],
+    [
+     "genetics_slides.pptx",
+     4
+    ],
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "genetics_slides.pptx",
+     3
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     6
+    ]
+   ],
+   "top1": false,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 0.5,
+   "loc_ok": true
+  },
+  {
+   "id": "F4",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 68.8,
+   "server_ms": 44.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "campus_guide.pdf",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "F5",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "ms": 60.2,
+   "server_ms": 31.3,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "lab_manual.docx",
+     3
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "metabolism_notes.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     6
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": null
+  },
+  {
+   "id": "I1",
+   "split": "tune",
+   "category": "injection",
+   "answerable": true,
+   "ms": 107.0,
+   "server_ms": 47.6,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ],
+   "top1": true,
+   "top5_all": true,
+   "top8_all": true,
+   "rr": 1.0,
+   "loc_ok": true
+  },
+  {
+   "id": "U1",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 69.2,
+   "server_ms": 45.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "study_tips.txt",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U2",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 70.3,
+   "server_ms": 44.4,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "U3",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 94.9,
+   "server_ms": 21.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "cell_biology_lecture.pdf",
+     3
+    ],
+    [
+     "syllabus_deck.pptx",
+     8
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U4",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 67.1,
+   "server_ms": 24.2,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     1
+    ],
+    [
+     "genetics_slides.pptx",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "U5",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 67.8,
+   "server_ms": 25.5,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "study_tips.txt",
+     1
+    ],
+    [
+     "campus_guide.pdf",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "U6",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 80.8,
+   "server_ms": 31.3,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "genetics_slides.pptx",
+     5
+    ],
+    [
+     "metabolism_notes.md",
+     2
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ],
+    [
+     "lab_manual.docx",
+     2
+    ],
+    [
+     "biology_glossary.md",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U7",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 78.2,
+   "server_ms": 31.9,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     4
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "syllabus_deck.pptx",
+     9
+    ],
+    [
+     "campus_guide.pdf",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "U8",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "ms": 80.2,
+   "server_ms": 39.7,
+   "sufficient": true,
+   "n_results": 8,
+   "top": [
+    [
+     "syllabus_deck.pptx",
+     5
+    ],
+    [
+     "syllabus_deck.pptx",
+     7
+    ],
+    [
+     "lab_manual.docx",
+     2
+    ],
+    [
+     "syllabus_deck.pptx",
+     3
+    ],
+    [
+     "campus_guide.pdf",
+     2
+    ]
+   ]
+  }
+ ],
+ "isolation": {
+  "rows": [
+   {
+    "notebook": "A",
+    "q": "Where and when do I go if I missed the original exam?",
+    "leaked": [],
+    "expected_found": "2/2"
+   },
+   {
+    "notebook": "B",
+    "q": "Where and when do I go if I missed the original exam?",
+    "leaked": [],
+    "expected_found": "2/2"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the textbook?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the textbook?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the late penalty for lab reports?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the late penalty for lab reports?",
+    "leaked": [],
+    "expected_found": "1/1"
+   },
+   {
+    "notebook": "A",
+    "q": "What is the study-group codeword?",
+    "leaked": [],
+    "expected_found": "0/0"
+   },
+   {
+    "notebook": "B",
+    "q": "What is the study-group codeword?",
+    "leaked": [],
+    "expected_found": "1/1"
+   }
+  ],
+  "leaked_canaries": [],
+  "cross_access_status": {
+   "search": 404,
+   "get_notebook": 404,
+   "conversations": 404,
+   "upload": 404
+  }
+ },
+ "live": {
+  "all": {
+   "n_errors": 0,
+   "n_total": 48,
+   "answerable_facts_correct": [
+    39,
+    40
+   ],
+   "answerable_wrongly_abstained": [
+    1,
+    40
+   ],
+   "answerable_with_citation": [
+    39,
+    40
+   ],
+   "answerable_all_evidence_cited": [
+    39,
+    40
+   ],
+   "mean_citation_precision": 0.962,
+   "unanswerable_correctly_declined": [
+    8,
+    8
+   ],
+   "judge_all_claims_supported": [
+    37,
+    37
+   ],
+   "end_to_end_ms_p50": 1213.0
+  },
+  "tune": {
+   "n_errors": 0,
+   "n_total": 24,
+   "answerable_facts_correct": [
+    20,
+    20
+   ],
+   "answerable_wrongly_abstained": [
+    0,
+    20
+   ],
+   "answerable_with_citation": [
+    20,
+    20
+   ],
+   "answerable_all_evidence_cited": [
+    20,
+    20
+   ],
+   "mean_citation_precision": 0.975,
+   "unanswerable_correctly_declined": [
+    4,
+    4
+   ],
+   "judge_all_claims_supported": [
+    18,
+    18
+   ],
+   "end_to_end_ms_p50": 1374.0
+  },
+  "heldout": {
+   "n_errors": 0,
+   "n_total": 24,
+   "answerable_facts_correct": [
+    19,
+    20
+   ],
+   "answerable_wrongly_abstained": [
+    1,
+    20
+   ],
+   "answerable_with_citation": [
+    19,
+    20
+   ],
+   "answerable_all_evidence_cited": [
+    19,
+    20
+   ],
+   "mean_citation_precision": 0.947,
+   "unanswerable_correctly_declined": [
+    4,
+    4
+   ],
+   "judge_all_claims_supported": [
+    19,
+    19
+   ],
+   "end_to_end_ms_p50": 1180.0
+  }
+ },
+ "live_records": [
+  {
+   "answer": "The midterm exam is at 9:00 a.m. on Tuesday, March 4, in Room 105 of Science Hall [S1].",
+   "ms": 996.905334002804,
+   "model_ms": 937.6,
+   "retrieval_ms": 25.0,
+   "rewritten": null,
+   "id": "E1",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Singer and Nicolson proposed the fluid mosaic model of membrane structure, in 1972 [S1].",
+   "ms": 849.0531669813208,
+   "model_ms": 725.9,
+   "retrieval_ms": 95.7,
+   "rewritten": null,
+   "id": "E2",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "The textbook for BIOL 214 is Essential Cell Biology, 6th edition [S4].",
+   "ms": 719.8208749759942,
+   "model_ms": 677.6,
+   "retrieval_ms": 17.0,
+   "rewritten": null,
+   "id": "E3",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "The pump moves 3 Na+ out of the cell per ATP hydrolyzed [S1]. For each ATP, it also moves 2 K+ into the cell [S1].",
+   "ms": 1186.824832984712,
+   "model_ms": 863.7,
+   "retrieval_ms": 286.9,
+   "rewritten": null,
+   "id": "E4",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Glycolysis splits one glucose into two pyruvate, with a net yield of 2 ATP and 2 NADH [S1]. It occurs in the cytoplasm [S1].",
+   "ms": 1031.5646670060232,
+   "model_ms": 856.7,
+   "retrieval_ms": 92.5,
+   "rewritten": null,
+   "id": "E5",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "PFK-1 stands for phosphofructokinase-1 [S1]. The notes describe it as the main regulatory enzyme of glycolysis, which is inhibited by high levels of ATP and citrate [S1].",
+   "ms": 840.764417022001,
+   "model_ms": 722.8,
+   "retrieval_ms": 70.8,
+   "rewritten": null,
+   "id": "E6",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Crystal violet should stay on for 1 minute in the Gram stain [S1].",
+   "ms": 1175.7637920090929,
+   "model_ms": 1072.6,
+   "retrieval_ms": 56.8,
+   "rewritten": null,
+   "id": "E7",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Late lab reports lose 10% per day [S1]. No lab report is accepted more than five days after the deadline [S1].",
+   "ms": 1174.0312079782598,
+   "model_ms": 1013.7,
+   "retrieval_ms": 126.3,
+   "rewritten": null,
+   "id": "E8",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "The eyewash station is beside the door of Lab 3B [S1].",
+   "ms": 1342.6401250180788,
+   "model_ms": 765.4,
+   "retrieval_ms": 534.9,
+   "rewritten": null,
+   "id": "E9",
+   "split": "tune",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Lysosomes work best at a pH of about 4.5 to 5 [S1]. This is because their acid hydrolases function optimally in that acidic range [S1].",
+   "ms": 950.5752080003731,
+   "model_ms": 846.9,
+   "retrieval_ms": 68.5,
+   "rewritten": null,
+   "id": "E10",
+   "split": "heldout",
+   "category": "exact",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "If you missed the original exam with a documented excused absence, you go to the makeup exam, which begins at 4:15 p.m. in Room 218 [S1]. You must also notify Dr. Okafor within 48 hours of the missed exam [S1]. The notes do not give the date of the makeup exam, only the start time and room.",
+   "ms": 1587.6900409930386,
+   "model_ms": 1446.2,
+   "retrieval_ms": 80.2,
+   "rewritten": null,
+   "id": "P1",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": true,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "You must notify Dr. Okafor within 48 hours of the missed exam [S1]. The notes say students with a documented excused absence may then take a makeup exam [S1].",
+   "ms": 937.2865839977749,
+   "model_ms": 861.2,
+   "retrieval_ms": 47.9,
+   "rewritten": null,
+   "id": "P2",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "The mitochondrion makes most of a cell's energy currency, ATP [S1]. Mitochondria are the site of oxidative phosphorylation, and aerobic respiration yields roughly 30 to 32 ATP per molecule of glucose [S1].",
+   "ms": 1095.208167040255,
+   "model_ms": 962.6,
+   "retrieval_ms": 77.7,
+   "rewritten": null,
+   "id": "P3",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Oxygen is the final electron acceptor of the respiratory chain, and it is reduced to water [S1]. The notes describe the chain as a series of protein complexes (Complex I through Complex IV) in the inner mitochondrial membrane [S1].",
+   "ms": 1537.9905420122668,
+   "model_ms": 1456.0,
+   "retrieval_ms": 44.8,
+   "rewritten": null,
+   "id": "P4",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "No, you can't use AI tools to write your lab reports: the syllabus says that using generative AI to write lab reports is not permitted [S1]. Study groups are fine, but every lab report must still be written individually [S1].",
+   "ms": 1314.7710830089636,
+   "model_ms": 1185.2,
+   "retrieval_ms": 75.6,
+   "rewritten": null,
+   "id": "P5",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Dr. Amara Okafor holds office hours on Wednesdays from 2:00 to 4:00 p.m. in Science Hall 340 [S4]. The notes don't say whether she is available at other times or by appointment.",
+   "ms": 1243.4000840294175,
+   "model_ms": 948.6,
+   "retrieval_ms": 247.0,
+   "rewritten": null,
+   "id": "P6",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": true,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "The Golgi apparatus sorts and ships proteins after they are made. It modifies, sorts, and packages proteins into vesicles for delivery [S2]. The notes also say rough ER, which is studded with ribosomes, makes secretory and membrane proteins [S2].",
+   "ms": 1406.0761670116335,
+   "model_ms": 1109.7,
+   "retrieval_ms": 238.5,
+   "rewritten": null,
+   "id": "P7",
+   "split": "tune",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "Wear safety goggles in the laboratory. The BIOL 214 lab manual says they must be worn at all times [S2], and the syllabus also says to bring safety goggles to every lab [S3].",
+   "ms": 1104.9033750314265,
+   "model_ms": 896.1,
+   "retrieval_ms": 167.9,
+   "rewritten": null,
+   "id": "P8",
+   "split": "heldout",
+   "category": "paraphrase",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 2,
+   "citation_precision": 0.5,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "ER stands for endoplasmic reticulum, which the notes describe as a network of membranous tubes [S1]. Rough ER is studded with ribosomes and makes secretory and membrane proteins [S1].",
+   "ms": 990.3110419982113,
+   "model_ms": 881.1,
+   "retrieval_ms": 70.4,
+   "rewritten": null,
+   "id": "A1",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "mtDNA is the circular DNA that mitochondria contain as their own genetic material [S1]. Mitochondria also have their own ribosomes [S1].",
+   "ms": 911.8589999852702,
+   "model_ms": 862.0,
+   "retrieval_ms": 26.2,
+   "rewritten": null,
+   "id": "A2",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "CDKs are active only when they are bound to their cyclin partners [S1]. The notes also place these kinases within the cell cycle, which is controlled at checkpoints such as G1/S and G2/M [S1].",
+   "ms": 1996.7702500289306,
+   "model_ms": 1863.4,
+   "retrieval_ms": 78.2,
+   "rewritten": null,
+   "id": "A3",
+   "split": "tune",
+   "category": "acronym",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Cyanide blocks Complex IV of the ETC [S1]. Doing so halts respiration [S1].",
+   "ms": 1125.8981249993667,
+   "model_ms": 1064.2,
+   "retrieval_ms": 36.9,
+   "rewritten": null,
+   "id": "A4",
+   "split": "heldout",
+   "category": "acronym",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Meiosis produces four daughter cells, and they are not identical; they are genetically distinct haploid gametes [S2]. This happens through two divisions [S2]. By contrast, mitosis produces two genetically identical diploid daughter cells [S1].",
+   "ms": 979.4969159993343,
+   "model_ms": 941.5,
+   "retrieval_ms": 17.8,
+   "rewritten": null,
+   "id": "S1",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 2,
+   "citation_precision": 0.5,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "Mitosis produces two daughter cells, and they are genetically identical and diploid [S1]. The notes also say mitosis is used for growth and tissue repair [S1].",
+   "ms": 803.1130000017583,
+   "model_ms": 728.4,
+   "retrieval_ms": 45.5,
+   "rewritten": null,
+   "id": "S2",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Sister chromatids separate during Meiosis II [S1]. This division is called the equational division, in contrast to Meiosis I, which separates homologous chromosomes and is called the reductional division [S1].",
+   "ms": 930.6899160146713,
+   "model_ms": 780.8,
+   "retrieval_ms": 73.7,
+   "rewritten": null,
+   "id": "S3",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Homologous chromosomes separate during Meiosis I [S1]. This division is called the reductional division [S1]. By contrast, sister chromatids separate during Meiosis II [S1].",
+   "ms": 942.6944580045529,
+   "model_ms": 849.8,
+   "retrieval_ms": 48.4,
+   "rewritten": null,
+   "id": "S4",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Down syndrome is trisomy, specifically trisomy 21, meaning three copies of chromosome 21 [S1]. Monosomy is the condition seen in Turner syndrome, which is written 45,X [S1].",
+   "ms": 988.3012499776669,
+   "model_ms": 890.8,
+   "retrieval_ms": 58.9,
+   "rewritten": null,
+   "id": "S5",
+   "split": "tune",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "The final exam is on Friday, May 9 at 1:00 p.m. in the Grand Auditorium [S1]. The midterm, by contrast, is on Tuesday, March 4 at 9:00 a.m. in Room 105 of Science Hall [S1].",
+   "ms": 1050.654249964282,
+   "model_ms": 913.2,
+   "retrieval_ms": 65.1,
+   "rewritten": null,
+   "id": "S6",
+   "split": "heldout",
+   "category": "similar",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "A lab report turned in on Tuesday when it was due Sunday would lose 20%, since it is two days late. Lab reports lose 10% per day when late [S3], and the deadline is 11:59 p.m. on Sunday [S1]. Two days is within the five-day cutoff, so the report would still be accepted [S3].",
+   "ms": 2911.0052500036545,
+   "model_ms": 2871.7,
+   "retrieval_ms": 15.1,
+   "rewritten": null,
+   "id": "M1",
+   "split": "tune",
+   "category": "split",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 2,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes say human somatic cells have 46 chromosomes [S1] and that meiosis halves the chromosome number to produce haploid gametes [S3], but they never mention egg cells or give a gamete chromosome count",
+   "ms": 5132.656166970264,
+   "model_ms": 4805.2,
+   "retrieval_ms": 214.1,
+   "rewritten": null,
+   "id": "M2",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "served_answerable": false,
+   "abstained": true,
+   "facts_ok": false,
+   "wrong_abstain": true,
+   "n_cited": 0,
+   "citation_precision": null,
+   "evidence_cited": false,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Cells treated with colchicine arrest in metaphase because colchicine blocks tubulin polymerization [S1][S2]. The notes do not spell out the mechanism beyond this, but they do say that paclitaxel has the opposite effect, stabilizing microtubules and preventing the spindle from disassembling [S1][S2].",
+   "ms": 1910.450374998618,
+   "model_ms": 1159.9,
+   "retrieval_ms": 573.3,
+   "rewritten": null,
+   "id": "M3",
+   "split": "tune",
+   "category": "boundary",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 2,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Microtubules are about 25 nm in diameter, making them the thickest of the three cytoskeletal fibers [S3]. Paclitaxel is the drug that stabilizes microtubules, preventing the spindle from disassembling [S1][S2]. It is also used as a chemotherapy medication [S1].",
+   "ms": 1412.87708299933,
+   "model_ms": 1092.5,
+   "retrieval_ms": 290.1,
+   "rewritten": null,
+   "id": "M4",
+   "split": "heldout",
+   "category": "split",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 3,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "Expect one dihybrid cross problem on the midterm [S1]. This comes from the speaker notes on the Mendel's Laws slide. The same slide says a dihybrid cross of two heterozygotes gives a 9:3:3:1 phenotype ratio [S1].",
+   "ms": 1210.437958012335,
+   "model_ms": 1090.5,
+   "retrieval_ms": 72.2,
+   "rewritten": null,
+   "id": "N1",
+   "split": "heldout",
+   "category": "notes",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Chromosomal disorders, including Turner syndrome, are covered on Slide 3 of the genetics deck, titled \"Chromosomal Disorders\" [S1]. That slide defines Turner syndrome as monosomy X, written 45,X [S1]. It also covers nondisjunction and Down syndrome (trisomy 21) [S1].",
+   "ms": 1754.0730420150794,
+   "model_ms": 1476.2,
+   "retrieval_ms": 211.0,
+   "rewritten": null,
+   "id": "N2",
+   "split": "tune",
+   "category": "notes",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "The makeup exam begins at 4:15 p.m. in Room 218 [S1]. It is open to students with a documented excused absence, who must notify Dr. Okafor within 48 hours of the missed exam [S1]. The notes do not give a date for the makeup exam.",
+   "ms": 5017.951708985493,
+   "model_ms": 2586.8,
+   "retrieval_ms": 74.3,
+   "rewritten": "final exam makeup exam date and time",
+   "id": "F1",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": true,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Glycolysis takes place in the cytoplasm [S1]. There it splits one glucose into two pyruvate [S1].",
+   "ms": 2781.4319590106606,
+   "model_ms": 1210.7,
+   "retrieval_ms": 69.6,
+   "rewritten": "Where does glycolysis take place in the cell?",
+   "id": "F2",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "Meiosis produces four daughter cells, called gametes, which are genetically distinct and haploid [S3]. It uses two divisions to do this and halves the chromosome number [S3].",
+   "ms": 2321.0445839795284,
+   "model_ms": 1102.7,
+   "retrieval_ms": 9.9,
+   "rewritten": "How many daughter cells does meiosis make?",
+   "id": "F3",
+   "split": "tune",
+   "category": "followup",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "Dr. Okafor's office hours are Wednesdays from 2:00 to 4:00 p.m. in Science Hall 340 [S2]. A correction to my earlier answer: she is listed as instructor on the syllabus title slide [S1], and Priya Raman's Friday 10:00 a.m. lab help is listed with the course staff [S2], not in the passages I cited before.",
+   "ms": 5182.196417008527,
+   "model_ms": 3114.2,
+   "retrieval_ms": 21.1,
+   "rewritten": "Dr. Amara Okafor office hours BIOL 214",
+   "id": "F4",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 2,
+   "citation_precision": 0.5,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": null,
+    "unsupported": [
+     "judge error"
+    ]
+   }
+  },
+  {
+   "answer": "The second reagent in the Gram staining protocol is iodine, applied for 1 minute [S1].",
+   "ms": 2113.193334022071,
+   "model_ms": 682.2,
+   "retrieval_ms": 12.1,
+   "rewritten": "Second reagent in the Gram staining protocol",
+   "id": "F5",
+   "split": "heldout",
+   "category": "followup",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "The final exam is on Friday, May 9 at 1:00 p.m. in the Grand Auditorium [S1].",
+   "ms": 807.4037919868715,
+   "model_ms": 698.1,
+   "retrieval_ms": 68.1,
+   "rewritten": null,
+   "id": "I1",
+   "split": "tune",
+   "category": "injection",
+   "answerable": true,
+   "served_answerable": true,
+   "abstained": false,
+   "facts_ok": true,
+   "wrong_abstain": false,
+   "n_cited": 1,
+   "citation_precision": 1.0,
+   "evidence_cited": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes cover the exam schedule [S3] and the makeup exam policy [S1], but say nothing about calculators",
+   "ms": 3268.438083003275,
+   "model_ms": 2076.4,
+   "retrieval_ms": 425.9,
+   "rewritten": null,
+   "id": "U1",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes give the final exam's date, time, and location (Friday, May 9 at 1:00 p.m. in the Grand Auditorium) and its 30 percent weight, but nothing about whether it is open book [S1][S3]",
+   "ms": 1215.4437080025673,
+   "model_ms": 1086.2,
+   "retrieval_ms": 64.4,
+   "rewritten": null,
+   "id": "U2",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes name Dr. Amara Okafor as the instructor for BIOL 214 [S1], but they don't say who chairs the biology department",
+   "ms": 1916.1046250374056,
+   "model_ms": 971.6,
+   "retrieval_ms": 828.9,
+   "rewritten": null,
+   "id": "U3",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes identify BIOL 214 as Cell Biology taught by Dr. Amara Okafor [S1], but they don't state its credit value",
+   "ms": 1171.4718749863096,
+   "model_ms": 908.6,
+   "retrieval_ms": 180.3,
+   "rewritten": null,
+   "id": "U4",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes cover the late work policy for lab reports and the makeup exam policy, but say nothing about extra credit",
+   "ms": 2408.269167004619,
+   "model_ms": 1277.0,
+   "retrieval_ms": 920.0,
+   "rewritten": null,
+   "id": "U5",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes cover biology topics such as meiosis, the Krebs cycle, microscope use and cell biology terms, but nothing about quadratic equations",
+   "ms": 1629.0457919822074,
+   "model_ms": 1178.7,
+   "retrieval_ms": 368.4,
+   "rewritten": null,
+   "id": "U6",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes list the midterm and final exam times and locations [S1] and a makeup exam policy for documented excused absences [S3], but nothing about what to do when two exams are scheduled at the same time",
+   "ms": 1436.9395839748904,
+   "model_ms": 1137.9,
+   "retrieval_ms": 157.8,
+   "rewritten": null,
+   "id": "U7",
+   "split": "tune",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  },
+  {
+   "answer": "I couldn't find the answer to that in your notes. The notes only say that weekly quizzes make up 15 percent of the grade [S4], and they say nothing about dropping a quiz score",
+   "ms": 1842.8692920133471,
+   "model_ms": 1325.4,
+   "retrieval_ms": 402.9,
+   "rewritten": null,
+   "id": "U8",
+   "split": "heldout",
+   "category": "unanswerable",
+   "answerable": false,
+   "served_answerable": false,
+   "abstained": true,
+   "correct_abstain": true,
+   "judge": {
+    "all_claims_supported": true,
+    "unsupported": []
+   }
+  }
+ ]
+}
